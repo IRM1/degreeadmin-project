@@ -1,0 +1,215 @@
+{
+  "program": {
+    "name": "Business Analytics",
+    "code": "BA",
+    "type": "minor",
+    "department": "Business",
+    "totalCredits": 18,
+    "description": "Business Analytics minor program"
+  },
+  "courses": [
+    {
+      "code": "MIS3000",
+      "name": "Fundamentals of Information Systems",
+      "credits": 3,
+      "description": "Introduces contemporary information systems and their value in a global organization. Covers key components like people, software, hardware, data, and networks.",
+      "prerequisites": [
+        "BUS_TIER_II_7"
+      ],
+      "offering": []
+    },
+    {
+      "code": "MIS3810",
+      "name": "Introduction to Business Data",
+      "credits": 3,
+      "description": "An introduction to identifying, gathering, managing, visualizing, and analyzing data for business decision-making.",
+      "prerequisites": [
+        "MIS3000-C",
+        "BUS_TIER_II_7"
+      ],
+      "offering": []
+    },
+    {
+      "code": "MIS3820",
+      "name": "Data Mining for Business",
+      "credits": 3,
+      "description": "Examines data mining tools and techniques for recognizing patterns and making predictions.",
+      "prerequisites": [
+        "MIS3000-D"
+      ],
+      "offering": []
+    },
+    {
+      "code": "MIS3840",
+      "name": "Data Visualization for Business",
+      "credits": 3,
+      "description": "Introduces principles and techniques of data visualization in business.",
+      "prerequisites": [
+        "MIS3000-D",
+        "BUS_TIER_II_7"
+      ],
+      "offering": []
+    },
+    {
+      "code": "EC3170",
+      "name": "Intermediate Macroeconomics",
+      "credits": 3,
+      "description": "Analysis of national economic problems including inflation, unemployment, and public policy.",
+      "prerequisites": [
+        "EC2040-D",
+        "EC2050-D",
+        "MTH2280-D",
+        "EC1050-D",
+        "ENG1100-D",
+        "ENG1110-D",
+        "ENG1130-D"
+      ],
+      "offering": []
+    },
+    {
+      "code": "EC4090",
+      "name": "Introduction to Econometrics",
+      "credits": 3,
+      "description": "Use of statistical techniques to manage and analyze data and create econometric models.",
+      "prerequisites": [
+        "EC2040-D",
+        "EC2050-D",
+        "MS2040-D",
+        "MS2050-D",
+        "MTH2280-D",
+        "EC1050-D"
+      ],
+      "offering": []
+    },
+    {
+      "code": "EC4120",
+      "name": "Economic Forecasting",
+      "credits": 3,
+      "description": "Techniques and theories used in forecasting.",
+      "prerequisites": [
+        "EC2040-D",
+        "EC2050-D",
+        "MS2040-D",
+        "MS2050-D"
+      ],
+      "offering": []
+    },
+    {
+      "code": "EC4440",
+      "name": "Problems in Economic Development",
+      "credits": 3,
+      "description": "Explores theories of economic development and their relationship to poverty.",
+      "prerequisites": [
+        "EC2040-D",
+        "EC2050-D"
+      ],
+      "offering": []
+    },
+    {
+      "code": "FIN3220",
+      "name": "Financial Data Analytics",
+      "credits": 3,
+      "description": "Introduction to financial data analytics and the application of financial data sets.",
+      "prerequisites": [
+        "MS2050-D",
+        "FIN2210-D",
+        "BUS_TIER_II_7"
+      ],
+      "offering": []
+    },
+    {
+      "code": "MIS4300",
+      "name": "Business Analytics",
+      "credits": 3,
+      "description": "Business intelligence, data visualization, and data warehousing.",
+      "prerequisites": [
+        "MIS3000-D",
+        "BUS_TIER_II_11"
+      ],
+      "offering": []
+    },
+    {
+      "code": "MIS4600",
+      "name": "Geographic Information Systems for Business",
+      "credits": 3,
+      "description": "Principles and tools for creating and managing geographic data in business decision-making.",
+      "prerequisites": [
+        "MIS3000-D",
+        "BUS_TIER_II_11"
+      ],
+      "offering": []
+    },
+    {
+      "code": "MIS4700",
+      "name": "Data Science for Business Applications",
+      "credits": 3,
+      "description": "Overview of the data analytics pipeline, from collection to modeling and interpretation.",
+      "prerequisites": [
+        "MIS3000-D",
+        "BUS_TIER_II_11"
+      ],
+      "offering": []
+    },
+    {
+      "code": "MKT3500",
+      "name": "Marketing Research and Decision Making",
+      "credits": 3,
+      "description": "Provides the process and techniques of marketing research.",
+      "prerequisites": [
+        "BUS_TIER_II_7"
+      ],
+      "offering": []
+    },
+    {
+      "code": "MKT4100",
+      "name": "Digital Marketing",
+      "credits": 3,
+      "description": "Basic principles of internet marketing, including search engine optimization and web analytics.",
+      "prerequisites": [
+        "BUS_TIER_II_11"
+      ],
+      "offering": []
+    },
+    {
+      "code": "MKT4650",
+      "name": "Marketing Analytics",
+      "credits": 3,
+      "description": "Analysis of online and internal company data with an emphasis on application and recommendations.",
+      "prerequisites": [
+        "BUS_TIER_II_11"
+      ],
+      "offering": []
+    },
+    {
+      "code": "MKT4670",
+      "name": "Marketing Analytics: Tools and Insights",
+      "credits": 3,
+      "description": "Hands-on experience with analytical tools for marketing decisions.",
+      "prerequisites": [
+        "BUS_TIER_II_11"
+      ],
+      "offering": []
+    },
+    {
+      "code": "MKT4690",
+      "name": "Marketing Analytics: Big Data and Predictions",
+      "credits": 3,
+      "description": "Learn predictive analytics, data mining, and other methods for big data.",
+      "prerequisites": [
+        "BUS_TIER_II_11"
+      ],
+      "offering": []
+    },
+    {
+      "code": "SCM4250",
+      "name": "Supply Chain Information Management",
+      "credits": 3,
+      "description": "Practices and technologies for managing supply chain information.",
+      "prerequisites": [
+        "SCM3070-D",
+        "BUS_TIER_II_11"
+      ],
+      "offering": []
+    }
+  ]
+}

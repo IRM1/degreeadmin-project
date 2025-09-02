@@ -1,0 +1,246 @@
+{
+  "program": {
+    "name": "Information Technology and Cybersecurity",
+    "code": "BSITC",
+    "type": "major",
+    "department": "Computer Science and Engineering",
+    "totalCredits": 120,
+    "description": "Bachelor of Science in Information Technology and Cybersecurity program"
+  },
+  "courses": [
+    {
+      "code": "CEG2170",
+      "name": "Introduction to C Programming for Scientists and Engineers",
+      "credits": 4,
+      "description": "Basic engineering problem solving using the C programming language. Topics include loops, selection, input/output, functions, arrays, pointers, and dynamic memory.",
+      "prerequisites": [
+        "MTH1280-D",
+        "MATH_PLACEMENT_40"
+      ],
+      "offering": [
+        "Fall",
+        "Spring"
+      ]
+    },
+    {
+      "code": "CEG2350",
+      "name": "Operating System Concepts and Usage",
+      "credits": 4,
+      "description": "Introduction to Linux and Windows operating systems. Topics include command line, files, processes, scripting, and networking.",
+      "prerequisites": [
+        "CS1160-D",
+        "CS1180-D",
+        "CEG2170-D"
+      ],
+      "offering": [
+        "Fall",
+        "Spring"
+      ]
+    },
+    {
+      "code": "CEG2400",
+      "name": "Introduction to PC Networking",
+      "credits": 3,
+      "description": "Introduction to networking technologies, including infrastructure, protocols, administration, and security.",
+      "prerequisites": [
+        "CS1150-D",
+        "CS1160-D",
+        "CS1180-D",
+        "CEG2170-D"
+      ],
+      "offering": [
+        "Fall",
+        "Spring"
+      ]
+    },
+    {
+      "code": "CEG2410",
+      "name": "System Administration",
+      "credits": 3,
+      "description": "Install, configure, and maintain a modern server-based operating system.",
+      "prerequisites": [
+        "CEG2400-D",
+        "CEG2350-D"
+      ],
+      "offering": [
+        "Fall",
+        "Spring"
+      ]
+    },
+    {
+      "code": "CEG3400",
+      "name": "Introduction to Cyber Security",
+      "credits": 3,
+      "description": "Essential security knowledge in modern cyberspace, covering data, host, infrastructure, human, and economics.",
+      "prerequisites": [
+        "CEG2350-C"
+      ],
+      "offering": [
+        "Fall",
+        "Spring"
+      ]
+    },
+    {
+      "code": "CEG3410",
+      "name": "Introduction to Digital Forensics",
+      "credits": 3,
+      "description": "Digital forensics in computers and networks, including how to collect, interpret, and use digital materials.",
+      "prerequisites": [
+        "CS1160-D",
+        "CS1180-D",
+        "CEG2170-D",
+        "CEG2400-D"
+      ],
+      "offering": [
+        "Fall",
+        "Spring"
+      ]
+    },
+    {
+      "code": "CEG4424",
+      "name": "Security Attacks and Defenses (IW)",
+      "credits": 3,
+      "description": "Explores cyber attacks and defenses with hands-on labs in a virtual environment.",
+      "prerequisites": [
+        "CEG4350-D",
+        "CEG3400-D"
+      ],
+      "offering": [
+        "Fall",
+        "Spring"
+      ]
+    },
+    {
+      "code": "CEG4430",
+      "name": "Cyber Network Security",
+      "credits": 3,
+      "description": "Focuses on security vulnerabilities, threats, attacks, and mitigation in cyber networks.",
+      "prerequisites": [
+        "CS3100-D",
+        "CEG3410-D"
+      ],
+      "offering": [
+        "Fall",
+        "Spring"
+      ]
+    },
+    {
+      "code": "CEG4980",
+      "name": "Team Projects I (IW)",
+      "credits": 3,
+      "description": "A summative team design project building on previous coursework.",
+      "prerequisites": [
+        "CS3100-C",
+        "EGR3350-D",
+        "ENG2140-D",
+        "CEG3400-D",
+        "CS3170-D"
+      ],
+      "offering": [
+        "Fall",
+        "Spring"
+      ]
+    },
+    {
+      "code": "CEG4981",
+      "name": "Team Projects II (IW)",
+      "credits": 3,
+      "description": "Continuation of CEG 4980, where students implement and test a design.",
+      "prerequisites": [
+        "CEG4980-D"
+      ],
+      "offering": [
+        "Fall",
+        "Spring"
+      ]
+    },
+    {
+      "code": "CS1000",
+      "name": "Technology and Society (GI, IW)",
+      "credits": 3,
+      "description": "Examines the consequences of technology on society, exploring social, ethical, and legal topics.",
+      "prerequisites": [],
+      "offering": [
+        "Fall",
+        "Spring"
+      ]
+    },
+    {
+      "code": "CS1160",
+      "name": "Introduction to Computer Programming",
+      "credits": 4,
+      "description": "Basic concepts of programming in Python, including input/output, data types, and object-oriented design.",
+      "prerequisites": [
+        "MTH1270-D",
+        "MTH1280-D",
+        "MTH1350-D",
+        "MTH2300-D",
+        "MATH_PLACEMENT_30"
+      ],
+      "offering": [
+        "Fall",
+        "Spring"
+      ]
+    },
+    {
+      "code": "CS1180",
+      "name": "Computer Science I (IW)",
+      "credits": 4,
+      "description": "Introduction to object-oriented programming in Java, covering variables, control flow, and arrays.",
+      "prerequisites": [
+        "MTH1280-D",
+        "MTH1350-D",
+        "MTH2300-D",
+        "MATH_PLACEMENT_40"
+      ],
+      "offering": [
+        "Fall",
+        "Spring",
+        "Summer"
+      ]
+    },
+    {
+      "code": "CS2800",
+      "name": "Web Development I",
+      "credits": 3,
+      "description": "Introduction to web design using HTML, CSS, and client-side scripting like JavaScript.",
+      "prerequisites": [
+        "CS1160-D",
+        "CS1180-D",
+        "CEG2170-D"
+      ],
+      "offering": [
+        "Fall",
+        "Spring"
+      ]
+    },
+    {
+      "code": "CS3170",
+      "name": "Mobile Application Development",
+      "credits": 3,
+      "description": "Project-focused course on developing software for mobile devices, specifically iOS.",
+      "prerequisites": [
+        "CEG2350-D"
+      ],
+      "offering": [
+        "Fall",
+        "Spring"
+      ]
+    },
+    {
+      "code": "CS3700",
+      "name": "Introduction to Databases & Modeling",
+      "credits": 3,
+      "description": "Relational client-server database design and access techniques, including SQL.",
+      "prerequisites": [
+        "CS1180-D",
+        "CS1160-D",
+        "CEG2170-D"
+      ],
+      "offering": [
+        "Fall",
+        "Spring"
+      ]
+    }
+  ]
+}
