@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Send a message to Discord
-        uses: methylDragon/discord-webhook@v2.0.3
+        uses: discord/discord-webhook@v1.0.0
         with:
           webhook_url: ${{ secrets.DISCORD_WEBHOOK_URL }}
           message: "A push was just made to the repository by ${{ github.actor }}!"
