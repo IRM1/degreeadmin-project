@@ -10,7 +10,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Send a message to Discord
-        uses: discord-webhook/send@v0.3.0
+        uses: actions/github-script@v6
         with:
-          webhook_url: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          message: "A push was just made to the repository by ${{ github.actor }}!"
+          script: |
+            const discord_webhook_url = process.env.DISCORD_WEBHOOK_URL;
+            const message = `A push was just made to the repository by ${github.actor}!`;
+            
+            const payload = {
+              content: message
+            };
+            
+            const response = await fetch(discord_webhook_url, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+              console.error(`Failed to send Discord message: ${response.status} - ${response.statusText}`);
+            }
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
