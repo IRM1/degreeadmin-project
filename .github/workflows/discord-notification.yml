@@ -1,0 +1,16 @@
+name: Discord Notification on Push
+
+on:
+  push:
+    branches:
+      - feat/database-foundation  # <-- Replace 'main' with your main branch name if it's different
+
+jobs:
+  notify-discord:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send a message to Discord
+        uses: appleboy/discord-action@v0.0.3
+        with:
+          webhook_id: https://discord.com/api/webhooks/1413639664409247815/I0OAm2z36zyEubWZR53TvX7kTSBIblBRiF4eLF0FdYfwlG90W7SVK0enanfVLiBTpjeJ
+          message: "A push was just made to the repository by ${{ github.actor }}!"
