@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Send a message to Discord
-        uses: appleboy/discord-action@v1.9.0
+        uses: appleboy/discord-action@main
         with:
           webhook_id: https://discord.com/api/webhooks/1413639664409247815/I0OAm2z36zyEubWZR53TvX7kTSBIblBRiF4eLF0FdYfwlG90W7SVK0enanfVLiBTpjeJ
           message: "A push was just made to the repository by ${{ github.actor }}!"
