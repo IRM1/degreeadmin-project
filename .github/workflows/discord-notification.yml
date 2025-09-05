@@ -14,7 +14,7 @@ jobs:
         with:
           script: |
             const discord_webhook_url = process.env.DISCORD_WEBHOOK_URL;
-            const message = `A push was just made to the repository by ${github.actor}!`;
+            const message = `A push was just made to the repository by ${github.event.pusher.name}!`;
             
             const payload = {
               content: message
