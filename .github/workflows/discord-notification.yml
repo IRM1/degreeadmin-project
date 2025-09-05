@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Send a message to Discord
-        uses: appleboy/discord-action@main
+        uses: pajlada/discord-notify-action@v1.0.0
         with:
-          webhook_id: https://discord.com/api/webhooks/1413639664409247815/I0OAm2z36zyEubWZR53TvX7kTSBIblBRiF4eLF0FdYfwlG90W7SVK0enanfVLiBTpjeJ
+          webhook_url: ${{ secrets.DISCORD_WEBHOOK_URL }}
           message: "A push was just made to the repository by ${{ github.actor }}!"
