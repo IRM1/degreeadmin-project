@@ -3,7 +3,7 @@ name: Discord Notification on Push
 on:
   push:
     branches:
-      - feat/database-foundation  # <-- Replace 'main' with your main branch name if it's different
+      - feat/database-foundation # <-- Replace 'main' with your main branch name if it's different
 
 jobs:
   notify-discord:
@@ -14,12 +14,13 @@ jobs:
         with:
           script: |
             const discord_webhook_url = process.env.DISCORD_WEBHOOK_URL;
-            const message = `A push was just made to the repository by ${github.event.commits[0].author.name}!`;
-            
+            const pusher = github.actor || "an unknown user";
+            const message = `A push was just made to the repository by ${pusher}!`;
+
             const payload = {
               content: message
             };
-            
+
             const response = await fetch(discord_webhook_url, {
               method: 'POST',
               headers: {
