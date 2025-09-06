@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - feat/database-foundation # <-- Replace 'main' with your main branch name if it's different
+      - feat/api-development
+      - faculty-features
 
 jobs:
   notify-discord:
