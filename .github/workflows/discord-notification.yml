@@ -30,9 +30,10 @@ jobs:
             const commitSha = process.env.GITHUB_SHA;
 
             // Use the Octokit client (provided by github-script) to get commit details
+            const [owner, repo] = process.env.GITHUB_REPOSITORY.split('/');
             const { data: commit } = await github.rest.repos.getCommit({
-              owner: github.context.repo.owner,
-              repo: github.context.repo.repo,
+              owner,
+              repo,
               ref: commitSha
             });
 
