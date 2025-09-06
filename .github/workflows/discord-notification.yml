@@ -8,13 +8,28 @@ on:
 jobs:
   notify-discord:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Send a message to Discord
         uses: actions/github-script@v6
         with:
           script: |
             const discord_webhook_url = process.env.DISCORD_WEBHOOK_URL;
-            const pusher = github.actor || "an unknown user";
+
+            // Get the commit hash of the push
+            const commitSha = github.context.sha;
+
+            // Use the Octokit client (provided by github-script) to get commit details
+            const { data: commit } = await github.rest.repos.getCommit({
+              owner: github.context.repo.owner,
+              repo: github.context.repo.repo,
+              ref: commitSha
+            });
+
+            // Get the author's name from the commit data
+            const pusher = commit.author.login || commit.commit.author.name || "an unknown user";
+
             const message = `A push was just made to the repository by ${pusher}!`;
 
             const payload = {
