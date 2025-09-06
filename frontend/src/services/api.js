@@ -141,21 +141,55 @@ const MOCK_DATA = {
       code: "CS1180",
       name: "Computer Science I",
       credits: 4,
-      description: "Introduction to programming",
+      description: "Introduction to programming using a high-level language",
+      prerequisites: [
+        { courseId: 3, courseCode: "MTH2300", minimumGrade: "D" },
+      ],
+      semesterOffered: ["Fall", "Spring"],
+      programId: 1,
     },
     {
       id: 2,
       code: "CS1181",
       name: "Computer Science II",
       credits: 4,
-      description: "Advanced programming concepts",
+      description: "Advanced programming concepts including data structures",
+      prerequisites: [{ courseId: 1, courseCode: "CS1180", minimumGrade: "C" }],
+      semesterOffered: ["Fall", "Spring"],
+      programId: 1,
     },
     {
       id: 3,
       code: "MTH2300",
       name: "Calculus I",
       credits: 4,
-      description: "Differential calculus",
+      description: "Differential calculus with applications",
+      prerequisites: [],
+      semesterOffered: ["Fall", "Spring", "Summer"],
+      programId: 4,
+    },
+    {
+      id: 4,
+      code: "CS2400",
+      name: "Computer Science III",
+      credits: 4,
+      description: "Object-oriented programming and software design",
+      prerequisites: [{ courseId: 2, courseCode: "CS1181", minimumGrade: "C" }],
+      semesterOffered: ["Fall", "Spring"],
+      programId: 1,
+    },
+    {
+      id: 5,
+      code: "BUS2100",
+      name: "Business Analytics Fundamentals",
+      credits: 3,
+      description:
+        "Introduction to business analytics and data-driven decision making",
+      prerequisites: [
+        { courseId: 3, courseCode: "MTH2300", minimumGrade: "C" },
+      ],
+      semesterOffered: ["Fall", "Spring"],
+      programId: 3,
     },
   ],
   programs: [
@@ -324,6 +358,36 @@ class ApiService {
       return response.data;
     } catch (error) {
       throw error.response?.data?.error || "Failed to fetch programs";
+    }
+  }
+
+  // Add this method to ApiService class
+  static async requestProgramAddition(programId, requestType) {
+    if (USE_MOCK_DATA) {
+      await new Promise((resolve) => setTimeout(resolve, 800)); // Simulate API delay
+      debugLog("Mock program addition request", { programId, requestType });
+
+      // Simulate occasional failure for testing
+      if (Math.random() < 0.1) {
+        // 10% chance of failure
+        throw new Error("Faculty advisor not available");
+      }
+
+      return {
+        success: true,
+        message: "Program request submitted successfully",
+        requestId: Math.floor(Math.random() * 1000) + 1,
+      };
+    }
+
+    try {
+      const response = await apiClient.post("/student/programs/request", {
+        programId,
+        requestType,
+      });
+      return response.data;
+    } catch (error) {
+      throw error.response?.data?.error || "Failed to submit program request";
     }
   }
 
