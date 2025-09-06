@@ -11,14 +11,23 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4 # This action is guaranteed to work
+        with:
+          fetch-depth: 1 # We only need the latest commit
+
+      - name: Get commit SHA
+        id: get_sha
+        run: echo "::set-output name=sha::$(git rev-parse HEAD)"
+
       - name: Send a message to Discord
         uses: actions/github-script@v6
         with:
           script: |
             const discord_webhook_url = process.env.DISCORD_WEBHOOK_URL;
 
-            // Get the commit hash of the push
-            const commitSha = github.context.sha;
+            // Get the commit hash from the previous step
+            const commitSha = process.env.GITHUB_SHA;
 
             // Use the Octokit client (provided by github-script) to get commit details
             const { data: commit } = await github.rest.repos.getCommit({
