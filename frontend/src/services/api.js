@@ -3,7 +3,7 @@ import axios from "axios";
 // Configuration from environment variables
 const API_BASE_URL =
   process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-const USE_MOCK_DATA = process.env.REACT_APP_USE_MOCK === "true" || true; // Default to mock data
+const USE_MOCK_DATA = process.env.REACT_APP_USE_MOCK === "true";
 const DEBUG_MODE = process.env.REACT_APP_DEBUG_MODE === "true" || true; // Default to debug on
 const ENVIRONMENT = process.env.REACT_APP_ENVIRONMENT || "development";
 
@@ -263,9 +263,9 @@ class ApiService {
         username,
         password,
       });
-      return response.data;
+      return response.data.data; // Return the nested data object that contains token and user
     } catch (error) {
-      throw error.response?.data?.error || "Login failed";
+      throw error.response?.data?.message || "Login failed";
     }
   }
 

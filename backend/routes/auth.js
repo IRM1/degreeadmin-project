@@ -5,7 +5,7 @@ const {
   generateToken,
   authenticateToken,
 } = require("../middleware/auth");
-const sequelize = require("../config/database");
+const { User } = require("../models");
 
 const router = express.Router();
 
@@ -40,26 +40,27 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    // Find user in database
-    const [users] = await sequelize.query(
-      `
-      SELECT id, username, password, role, "firstName", "lastName", email, "advisorId"
-      FROM users 
-      WHERE username = :username
-    `,
-      {
-        replacements: { username },
-      }
-    );
+    // Find user in database using User model
+    const user = await User.findOne({
+      where: { username: username },
+      attributes: [
+        "id",
+        "username",
+        "password",
+        "role",
+        "firstName",
+        "lastName",
+        "email",
+        "advisorId",
+      ],
+    });
 
-    if (users.length === 0) {
+    if (!user) {
       return res.status(401).json({
         success: false,
         message: "Invalid username or password",
       });
     }
-
-    const user = users[0];
 
     // Verify password (plaintext comparison per project requirements)
     if (password !== user.password) {
