@@ -101,7 +101,7 @@ async function seedUsers() {
   const users = [
     // Students
     {
-      username: "student1", // Changed from "student1a"
+      username: "mydegree", // Changed from "student1a"
       password: "TempPass123!",
       role: "student",
       firstName: "John",
@@ -109,7 +109,7 @@ async function seedUsers() {
       email: "student1@wright.edu",
     },
     {
-      username: "student2", // Changed from "student2b"
+      username: "planacad", // Changed from "student2b"
       password: "TempPass124!",
       role: "student",
       firstName: "Jane",
@@ -117,7 +117,7 @@ async function seedUsers() {
       email: "student2@wright.edu",
     },
     {
-      username: "student3", // Changed from "student3c"
+      username: "schdlman", // Changed from "student3c"
       password: "TempPass125!",
       role: "student",
       firstName: "Mike",
@@ -125,7 +125,7 @@ async function seedUsers() {
       email: "student3@wright.edu",
     },
     {
-      username: "student4", // Changed from "student4d"
+      username: "coursest", // Changed from "student4d"
       password: "TempPass126!",
       role: "student",
       firstName: "Sarah",
@@ -133,7 +133,7 @@ async function seedUsers() {
       email: "student4@wright.edu",
     },
     {
-      username: "student5", // Changed from "student5e"
+      username: "futurgrd", // Changed from "student5e"
       password: "TempPass127!",
       role: "student",
       firstName: "David",
@@ -143,15 +143,15 @@ async function seedUsers() {
 
     // Faculty
     {
-      username: "faculty1", // Changed from "faculty1f"
-      password: "FacPass123!",
+      username: "facultad", // Changed from "faculty1f"
+      password: "FacPass123!@",
       role: "faculty",
       firstName: "Dr. Alice",
       lastName: "Anderson",
       email: "faculty1@wright.edu",
     },
     {
-      username: "faculty2", // Changed from "faculty2g"
+      username: "advising", // Changed from "faculty2g"
       password: "FacPass124!",
       role: "faculty",
       firstName: "Dr. Bob",
@@ -159,7 +159,7 @@ async function seedUsers() {
       email: "faculty2@wright.edu",
     },
     {
-      username: "faculty3", // Changed from "faculty3h"
+      username: "instruct", // Changed from "faculty3h"
       password: "FacPass125!",
       role: "faculty",
       firstName: "Dr. Carol",
@@ -169,7 +169,7 @@ async function seedUsers() {
 
     // Administrators
     {
-      username: "admin001", // Changed from "admin001i"
+      username: "mainsyst", // Changed from "admin001i"
       password: "AdminPass1!",
       role: "admin",
       firstName: "Admin",
@@ -177,7 +177,7 @@ async function seedUsers() {
       email: "admin1@wright.edu",
     },
     {
-      username: "admin002", // Changed from "admin002j"
+      username: "sysmaint", // Changed from "admin002j"
       password: "AdminPass2!",
       role: "admin",
       firstName: "Admin",
