@@ -20,6 +20,14 @@ app.use((req, res, next) => {
 
 // Routes
 app.use("/api/auth", authRoutes);
+// Student Route
+app.use('/api/student', require('./routes/student'));
+// Faculty Route
+app.use('/api/faculty', require('./routes/faculty'));
+// Admin Route
+app.use('/api/admin', require('./routes/admin'));
+// Course Route TODO: Get this working later, finish Student first, move onto other two next
+// app.use('/api/courses', require('./routes/courses'));
 
 // Health check endpoint
 app.get("/api/health", (req, res) => {
