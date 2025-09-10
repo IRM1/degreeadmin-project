@@ -6,6 +6,7 @@ on:
       - feat/database-foundation # <-- Replace 'main' with your main branch name if it's different
       - feat/api-development
       - faculty-features
+      - feat/api-dev-fixed
 
 jobs:
   notify-discord:
