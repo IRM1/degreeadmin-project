@@ -1,2 +1,6 @@
 DegreeAdmin
 BSITC
+npm
+Sequelize
+bcrypt
+Axios
