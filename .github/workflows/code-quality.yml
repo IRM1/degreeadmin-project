@@ -7,7 +7,7 @@ on:
     branches: [lead/docker-development]
 
 jobs:
-  eslint:
+  frontend-lint:
     runs-on: ubuntu-latest
 
     steps:
@@ -17,13 +17,46 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "18"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
 
-      - name: Install dependencies and run linting
+      - name: Install frontend dependencies
         run: |
           cd frontend
           npm ci
-          npm run lint --if-present
 
-          cd ../backend
+      - name: Run frontend linting (if configured)
+        run: |
+          cd frontend
+          if [ -f "package.json" ] && grep -q "lint" package.json; then
+            npm run lint
+          else
+            echo "No linting configured, skipping"
+          fi
+
+  backend-lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        run: |
+          cd backend
           npm ci
-          npm run lint --if-present
+
+      - name: Run backend linting (if configured)
+        run: |
+          cd backend
+          if [ -f "package.json" ] && grep -q "lint" package.json; then
+            npm run lint
+          else
+            echo "No linting configured, skipping"
+          fi
