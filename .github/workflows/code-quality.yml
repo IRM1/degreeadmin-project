@@ -7,7 +7,7 @@ on:
     branches: [lead/docker-development]
 
 jobs:
-  frontend-lint:
+  Code-Quality-Frontend:
     runs-on: ubuntu-latest
 
     steps:
@@ -33,7 +33,7 @@ jobs:
             echo "No linting configured, skipping"
           fi
 
-  backend-lint:
+  Code-Quality-Backend:
     runs-on: ubuntu-latest
 
     steps:
