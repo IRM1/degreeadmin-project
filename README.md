@@ -8,6 +8,12 @@ A comprehensive degree planning platform supporting dual majors, minors, prerequ
 
 DegreeAdmin enables students to plan academic pathways with multiple majors and minors while providing faculty oversight through approval workflows and administrative tools for system management. The system validates prerequisites, analyzes graduation timelines, and integrates co-op semester planning.
 
+## Team Members
+- Person 1 (Lead): Database, Authentication, Business Logic, Core APIs
+- Person 2 (Michael): API Implementation, Faculty/Admin Workflows, Integration Testing
+- Person 3 (Muhammad): Weekly Reports, User Testing, Demo Preparation, Data Validation
+- Person 4 (Kiran): Documentation, Presentation Materials, Course Data Entry, Research Support
+
 ### Core Requirements
 - **Academic Programs**: 2 majors (BSCS, BSITC) + 2 minors (BA, MTH)
 - **User Types**: Students (5), Faculty (3), Administrators (2)
