@@ -1,0 +1,29 @@
+name: Code Quality
+
+on:
+  push:
+    branches: [lead/docker-development]
+  pull_request:
+    branches: [lead/docker-development]
+
+jobs:
+  eslint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Install dependencies and run linting
+        run: |
+          cd frontend
+          npm ci
+          npm run lint --if-present
+
+          cd ../backend
+          npm ci
+          npm run lint --if-present
