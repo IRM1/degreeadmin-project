@@ -28,8 +28,8 @@ const StudentDashboard = () => {
         await Promise.all([
           ApiService.getStudentProfile(),
           ApiService.getStudentPrograms(),
-          ApiService.getPrograms(),
-          ApiService.getCourses(),
+          ApiService.getPrograms(), // this is for `programs.js`, NOT `student/programs/request`
+          // ApiService.getCourses(),
         ]);
 
       setProfile(profileData);
