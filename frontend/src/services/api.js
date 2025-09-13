@@ -3,7 +3,7 @@ import axios from "axios";
 // Configuration from environment variables
 const API_BASE_URL =
   process.env.REACT_APP_API_URL || "http://localhost:3001/api";
-const USE_MOCK_DATA = process.env.REACT_APP_USE_MOCK === "true";
+const USE_MOCK_DATA = process.env.REACT_APP_USE_MOCK === "false"; // changed from true to false
 const DEBUG_MODE = process.env.REACT_APP_DEBUG_MODE === "true" || true; // Default to debug on
 const ENVIRONMENT = process.env.REACT_APP_ENVIRONMENT || "development";
 
@@ -340,7 +340,9 @@ class ApiService {
     }
 
     try {
-      const response = await apiClient.get("/courses", { params: filters });
+      const response = await apiClient.get("/student/courses", {
+          params: filters
+      });
       return response.data;
     } catch (error) {
       throw error.response?.data?.error || "Failed to fetch courses";
@@ -354,7 +356,7 @@ class ApiService {
     }
 
     try {
-      const response = await apiClient.get("/programs");
+      const response = await apiClient.get("/student/available-programs");
       return response.data;
     } catch (error) {
       throw error.response?.data?.error || "Failed to fetch programs";
