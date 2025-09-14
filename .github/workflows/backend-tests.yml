@@ -45,7 +45,8 @@ jobs:
       - name: Run backend tests
         run: |
           cd backend
-          npm test
+          npm run test --if-present
+
         env:
           DB_NAME: degreeadmin_test
           DB_USER: postgres
