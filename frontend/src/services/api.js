@@ -326,7 +326,7 @@ class ApiService {
     }
 
     try {
-      const response = await apiClient.get("/student/programs");
+      const response = await apiClient.get("/student/available-programs");
       return response.data;
     } catch (error) {
       throw error.response?.data?.error || "Failed to fetch programs";
