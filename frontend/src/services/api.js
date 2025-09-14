@@ -1,10 +1,35 @@
 import axios from "axios";
 
-// Configuration from environment variables
-const API_BASE_URL =
-  process.env.REACT_APP_API_URL || "http://localhost:3001/api";
-const USE_MOCK_DATA = process.env.REACT_APP_USE_MOCK === "false"; // changed from true to false
-const DEBUG_MODE = process.env.REACT_APP_DEBUG_MODE === "true" || true; // Default to debug on
+// Smart environment detection
+const detectApiUrl = () => {
+  const hostname = window.location.hostname;
+  const port = window.location.port;
+  const isDevelopment = process.env.NODE_ENV === "development";
+
+  console.log(
+    `Environment detection: ${hostname}:${port}, NODE_ENV: ${process.env.NODE_ENV}`
+  );
+
+  // Docker container (nginx serving React build)
+  if (port === "3000" && !isDevelopment) {
+    console.log("Detected: Docker environment - using nginx proxy");
+    return "/api";
+  }
+
+  // Local React development server
+  if (port === "3000" && isDevelopment) {
+    console.log("Detected: Local development - connecting directly to backend");
+    return "http://localhost:3001/api";
+  }
+
+  // Fallback to environment variable
+  return process.env.REACT_APP_API_URL || "http://localhost:3001/api";
+};
+
+// Configuration from environment detection
+const API_BASE_URL = detectApiUrl();
+const USE_MOCK_DATA = process.env.REACT_APP_USE_MOCK === "true";
+const DEBUG_MODE = process.env.REACT_APP_DEBUG_MODE === "true" || true;
 const ENVIRONMENT = process.env.REACT_APP_ENVIRONMENT || "development";
 
 // Debug logging utility
@@ -20,6 +45,9 @@ debugLog("API Service Configuration", {
   USE_MOCK_DATA,
   DEBUG_MODE,
   ENVIRONMENT,
+  hostname: window.location.hostname,
+  port: window.location.port,
+  NODE_ENV: process.env.NODE_ENV,
 });
 
 // Create axios instance
