@@ -326,7 +326,7 @@ class ApiService {
 
     try {
       const response = await apiClient.get("/auth/verify");
-      return response.data.user;
+      return response.data.data.user;
     } catch (error) {
       return null;
     }

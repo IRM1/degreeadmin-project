@@ -28,17 +28,30 @@ export const AuthProvider = ({ children }) => {
       const token = localStorage.getItem("authToken");
       const savedUser = localStorage.getItem("user");
 
+      console.log("initializeAuth - token:", token ? "exists" : "missing");
+      console.log(
+        "initializeAuth - savedUser:",
+        savedUser ? "exists" : "missing"
+      );
+
       if (token && savedUser) {
+        console.log("Attempting token verification...");
         // Verify token is still valid
         const verifiedUser = await ApiService.verifyToken();
+        console.log("Token verification result:", verifiedUser);
+
         if (verifiedUser) {
+          console.log("Token valid, setting user");
           setUser(verifiedUser);
         } else {
+          console.log("Token invalid, clearing storage");
           // Token invalid, clear storage
           localStorage.removeItem("authToken");
           localStorage.removeItem("user");
           setUser(null);
         }
+      } else {
+        console.log("No token or user found in localStorage");
       }
     } catch (error) {
       console.error("Auth initialization error:", error);

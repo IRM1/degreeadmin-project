@@ -12,27 +12,27 @@ const { Op } = require("sequelize");
  * Handles prerequisite validation, graduation analysis, and co-op impact
  */
 class BusinessLogic {
-    /**
-     * Parse prerequisite string and validate course completion
-     * @param {number} courseId - Course ID to check prerequisites for
-     * @param {Array} completedCourses - Array of completed course objects
-     * @returns {Object} - Validation result with status and details
-     */
-    static async validatePrerequisites(courseCode, completedCourses) {
-        try {
-            // STEP 1: Find the course by code first
-            const course = await Course.findOne({
-                where: { code: courseCode },
-                attributes: ['id', 'code', 'name']
-            });
+  /**
+   * Parse prerequisite string and validate course completion
+   * @param {number} courseId - Course ID to check prerequisites for
+   * @param {Array} completedCourses - Array of completed course objects
+   * @returns {Object} - Validation result with status and details
+   */
+  static async validatePrerequisites(courseCode, completedCourses) {
+    try {
+      // STEP 1: Find the course by code first
+      const course = await Course.findOne({
+        where: { code: courseCode },
+        attributes: ["id", "code", "name"],
+      });
 
-            if (!course) {
-                return {
-                    isValid: false,
-                    message: `Course ${courseCode} not found`,
-                    missingPrerequisites: []
-                };
-            }
+      if (!course) {
+        return {
+          isValid: false,
+          message: `Course ${courseCode} not found`,
+          missingPrerequisites: [],
+        };
+      }
 
             // STEP 2: Now use the course ID to find prerequisites
             const prerequisites = await Prerequisite.findAll({
@@ -65,26 +65,28 @@ class BusinessLogic {
                     (course) => course.code === prereqCode
                 );
 
-                if (!completedCourse) {
-                    missingPrerequisites.push({
-                        courseCode: prereqCode,
-                        courseName: prereq.prerequisiteCourse.name,
-                        minimumGrade,
-                        reason: "Course not completed",
-                    });
-                } else if (minimumGrade && completedCourse.grade) {
-                    // Check grade requirement
-                    if (!this.meetsGradeRequirement(completedCourse.grade, minimumGrade)) {
-                        missingPrerequisites.push({
-                            courseCode: prereqCode,
-                            courseName: prereq.prerequisiteCourse.name,
-                            minimumGrade,
-                            actualGrade: completedCourse.grade,
-                            reason: "Insufficient grade",
-                        });
-                    }
-                }
-            }
+        if (!completedCourse) {
+          missingPrerequisites.push({
+            courseCode: prereqCode,
+            courseName: prereq.prerequisiteCourse.name,
+            minimumGrade,
+            reason: "Course not completed",
+          });
+        } else if (minimumGrade && completedCourse.grade) {
+          // Check grade requirement
+          if (
+            !this.meetsGradeRequirement(completedCourse.grade, minimumGrade)
+          ) {
+            missingPrerequisites.push({
+              courseCode: prereqCode,
+              courseName: prereq.prerequisiteCourse.name,
+              minimumGrade,
+              actualGrade: completedCourse.grade,
+              reason: "Insufficient grade",
+            });
+          }
+        }
+      }
 
             return {
                 isValid: missingPrerequisites.length === 0,
@@ -375,20 +377,22 @@ class BusinessLogic {
         };
     }
 
-    /**
-     * Generate optimal course schedule for remaining semesters
-     * @param {number} userId - Student user ID
-     * @param {Object} options - Scheduling options
-     * @returns {Object} - Suggested course schedule
-     */
-    static async generateCourseSchedule(userId, options = {}) {
-        try {
-            const {
-                startSemester = "fall",
-                startYear = 2024,
-                maxCreditsPerSemester = 15,
-                preferredCourseLoad = "normal",
-            } = options;
+  /**
+   * Generate optimal course schedule for remaining semesters
+   * @param {number} userId - Student user ID
+   * @param {Object} options - Scheduling options
+   * @returns {Object} - Suggested course schedule
+   */
+  /**
+   * UPDATED: Main generateCourseSchedule function with improved algorithm
+   */
+  static async generateCourseSchedule(userId, options = {}) {
+    try {
+      const {
+        startSemester = "fall",
+        startYear = 2024,
+        maxCreditsPerSemester = 15,
+      } = options;
 
             // Get student's programs and requirements
             const userPrograms = await UserProgram.findAll({
@@ -442,124 +446,177 @@ class BusinessLogic {
                 }
             }
 
-            console.log(
-                `Found ${allRequiredCourses.length} required courses to schedule`
-            );
-            console.log(
-                "Sample courses:",
-                allRequiredCourses
-                    .slice(0, 3)
-                    .map((c) => `${c.code} (${c.credits} credits)`)
-            );
+      console.log(
+        `Found ${allRequiredCourses.length} required courses to schedule`
+      );
 
-            // Sort courses by prerequisites (simplified)
-            const sortedCourses = await this.sortCoursesByPrerequisitesSimple(
-                allRequiredCourses
-            );
+      // Use improved topological sorting
+      const sortedCourses = await this.sortCoursesByPrerequisitesTopological(
+        allRequiredCourses
+      );
 
-            // Generate semester-by-semester schedule
-            const schedule = await this.createSemesterScheduleFixed(
-                sortedCourses,
-                completedCourseIds,
-                startSemester,
-                startYear,
-                maxCreditsPerSemester
-            );
-
-            // Calculate remaining courses AFTER scheduling
-            const scheduledCourseIds = [];
-            schedule.forEach((semester) => {
-                semester.courses.forEach((course) => {
-                    scheduledCourseIds.push(course.id);
-                });
-            });
-
-            const remainingCourses = allRequiredCourses.filter(
-                (course) => !scheduledCourseIds.includes(course.id)
-            );
-
-            return {
-                recommendedSchedule: schedule,
-                summary: {
-                    totalCoursesRemaining: remainingCourses.length, // FIXED: Use remaining after scheduling
-                    totalCreditsRemaining: remainingCourses.reduce(
-                        (sum, course) => sum + course.credits,
-                        0
-                    ), // FIXED
-                    estimatedSemesters: schedule.length,
-                    estimatedGraduation:
-                        schedule.length > 0
-                            ? {
-                                semester: schedule[schedule.length - 1].semester,
-                                year: schedule[schedule.length - 1].year,
-                            }
-                            : null,
-                },
-                courseBreakdown: {
-                    byProgram: this.groupCoursesByProgram(allRequiredCourses),
-                },
-            };
-        } catch (error) {
-            console.error("Error generating course schedule:", error);
-            throw error;
-        }
-    }
-
-    /**
-     * Simplified sorting by prerequisite count
-     * @param {Array} courses - Array of course objects
-     * @returns {Array} - Sorted courses
-     */
-    static async sortCoursesByPrerequisitesSimple(courses) {
-        const coursesWithPrereqCount = [];
-
-        for (const course of courses) {
-            const prereqCount = await Prerequisite.count({
-                where: { courseId: course.id },
-            });
-
-            coursesWithPrereqCount.push({
-                ...course,
-                prerequisiteCount: prereqCount,
-            });
-        }
-
-        // Sort by prerequisite count (ascending), then by course level
-        return coursesWithPrereqCount.sort((a, b) => {
-            if (a.prerequisiteCount !== b.prerequisiteCount) {
-                return a.prerequisiteCount - b.prerequisiteCount;
-            }
-            // Extract course number for level sorting
-            const aLevel = parseInt(a.code.replace(/[A-Z]+/, "")) || 0;
-            const bLevel = parseInt(b.code.replace(/[A-Z]+/, "")) || 0;
-            return aLevel - bLevel;
-        });
-    }
-
-    /**
-     * Simplified semester schedule creation
-     * @param {Array} sortedCourses - Courses sorted by prerequisite complexity
-     * @param {Array} completedCourseIds - Already completed course IDs
-     * @param {string} startSemester - Starting semester
-     * @param {number} startYear - Starting year
-     * @param {number} maxCreditsPerSemester - Maximum credits per semester
-     * @returns {Array} - Semester schedule
-     */
-    /**
-     * FIXED semester schedule creation with correct year progression and data cleaning
-     */
-    static async createSemesterScheduleFixed(
+      // Generate optimal schedule
+      const schedule = await this.createOptimalSemesterSchedule(
         sortedCourses,
         completedCourseIds,
         startSemester,
         startYear,
         maxCreditsPerSemester
-    ) {
-        const schedule = [];
-        let currentSemester = startSemester;
-        let currentYear = startYear;
-        const remainingCourses = [...sortedCourses];
-        const scheduledCourseIds = [...completedCourseIds];
+      );
+
+      // Calculate summary
+      const scheduledCourseIds = [];
+      schedule.forEach((semester) => {
+        semester.courses.forEach((course) => {
+          scheduledCourseIds.push(course.id);
+        });
+      });
+
+            const remainingCourses = allRequiredCourses.filter(
+                (course) => !scheduledCourseIds.includes(course.id)
+            );
+
+      return {
+        recommendedSchedule: schedule,
+        summary: {
+          totalCoursesRemaining: remainingCourses.length,
+          totalCreditsRemaining: remainingCourses.reduce(
+            (sum, course) => sum + course.credits,
+            0
+          ),
+          estimatedSemesters: schedule.length,
+          estimatedGraduation:
+            schedule.length > 0
+              ? {
+                  semester: schedule[schedule.length - 1].semester,
+                  year: schedule[schedule.length - 1].year,
+                }
+              : null,
+        },
+        courseBreakdown: {
+          byProgram: this.groupCoursesByProgram(allRequiredCourses),
+        },
+      };
+    } catch (error) {
+      console.error("Error generating course schedule:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Simplified sorting by prerequisite count
+   * @param {Array} courses - Array of course objects
+   * @returns {Array} - Sorted courses
+   */
+  /**
+   * FIXED: Better topological sorting for prerequisite chains
+   */
+  static async sortCoursesByPrerequisitesTopological(courses) {
+    const courseMap = new Map();
+    const inDegree = new Map();
+    const adjList = new Map();
+
+    // Initialize maps
+    for (const course of courses) {
+      courseMap.set(course.id, course);
+      inDegree.set(course.id, 0);
+      adjList.set(course.id, []);
+    }
+
+    // Build dependency graph
+    for (const course of courses) {
+      const prerequisites = await Prerequisite.findAll({
+        where: { courseId: course.id },
+        include: [
+          {
+            model: Course,
+            as: "prerequisiteCourse",
+            attributes: ["id", "code"],
+          },
+        ],
+      });
+
+      for (const prereq of prerequisites) {
+        const prereqId = prereq.prerequisiteId;
+
+        // Only consider prerequisites that are in our course list
+        if (courseMap.has(prereqId)) {
+          adjList.get(prereqId).push(course.id);
+          inDegree.set(course.id, inDegree.get(course.id) + 1);
+        }
+      }
+    }
+
+    // Topological sort using Kahn's algorithm
+    const queue = [];
+    const result = [];
+
+    // Find courses with no prerequisites
+    for (const [courseId, degree] of inDegree) {
+      if (degree === 0) {
+        queue.push(courseId);
+      }
+    }
+
+    while (queue.length > 0) {
+      const courseId = queue.shift();
+      const course = courseMap.get(courseId);
+      result.push({
+        ...course,
+        schedulingPriority: result.length,
+      });
+
+      // Update dependent courses
+      for (const dependentId of adjList.get(courseId)) {
+        inDegree.set(dependentId, inDegree.get(dependentId) - 1);
+        if (inDegree.get(dependentId) === 0) {
+          queue.push(dependentId);
+        }
+      }
+    }
+
+    // If we haven't scheduled all courses, there might be circular dependencies
+    // Add remaining courses sorted by course level
+    const remaining = courses.filter((c) => !result.find((r) => r.id === c.id));
+    const remainingSorted = remaining.sort((a, b) => {
+      const aLevel = parseInt(a.code.replace(/[A-Z]+/, "")) || 0;
+      const bLevel = parseInt(b.code.replace(/[A-Z]+/, "")) || 0;
+      return aLevel - bLevel;
+    });
+
+    return [
+      ...result,
+      ...remainingSorted.map((c, i) => ({
+        ...c,
+        schedulingPriority: result.length + i,
+      })),
+    ];
+  }
+
+  /**
+   * Simplified semester schedule creation
+   * @param {Array} sortedCourses - Courses sorted by prerequisite complexity
+   * @param {Array} completedCourseIds - Already completed course IDs
+   * @param {string} startSemester - Starting semester
+   * @param {number} startYear - Starting year
+   * @param {number} maxCreditsPerSemester - Maximum credits per semester
+   * @returns {Array} - Semester schedule
+   */
+  /**
+   * FIXED: Improved semester scheduling with proper prerequisite checking
+   */
+  static async createOptimalSemesterSchedule(
+    sortedCourses,
+    completedCourseIds,
+    startSemester,
+    startYear,
+    maxCreditsPerSemester
+  ) {
+    const schedule = [];
+    let currentSemester = startSemester;
+    let currentYear = startYear;
+    const remainingCourses = [...sortedCourses];
+    const scheduledCourseIds = [...completedCourseIds];
 
         let semesterCount = 0;
         const maxSemesters = 10;
@@ -571,72 +628,71 @@ class BusinessLogic {
             console.log(`\nPlanning ${currentSemester} ${currentYear}:`);
             console.log(`Remaining courses: ${remainingCourses.length}`);
 
-            // Try to fill this semester
-            for (let i = remainingCourses.length - 1; i >= 0; i--) {
-                const course = remainingCourses[i];
+      // Try to schedule courses in priority order
+      for (let i = remainingCourses.length - 1; i >= 0; i--) {
+        const course = remainingCourses[i];
 
                 // Check credit limit
                 if (semesterCredits + course.credits > maxCreditsPerSemester) {
                     continue;
                 }
 
-                // FIXED: Clean semester offered data and check availability
-                const semesterOfferedClean = course.semesterOffered
-                    .map((s) => s.trim().toLowerCase()) // Remove whitespace and lowercase
-                    .filter((s) => ["fall", "spring", "summer"].includes(s)); // Only valid semesters
+        // Check semester availability
+        const semesterOfferedClean = course.semesterOffered
+          .map((s) => s.trim().toLowerCase())
+          .filter((s) => ["fall", "spring", "summer"].includes(s));
 
-                const currentSemesterLower = currentSemester.toLowerCase();
+        if (!semesterOfferedClean.includes(currentSemester.toLowerCase())) {
+          continue;
+        }
 
-                if (!semesterOfferedClean.includes(currentSemesterLower)) {
-                    continue; // Skip courses not offered this semester
-                }
+        // Check prerequisites are met
+        const prerequisitesMet = await this.checkPrerequisitesMet(
+          course.id,
+          scheduledCourseIds
+        );
 
-                // Simplified prerequisite check
-                if (course.prerequisiteCount === 0 || scheduledCourseIds.length > 3) {
-                    // Add course to this semester
-                    semesterCourses.push(course);
-                    semesterCredits += course.credits;
-                    scheduledCourseIds.push(course.id);
-                    remainingCourses.splice(i, 1);
-                    console.log(`  Added ${course.code} (${course.credits} credits)`);
-                }
-            }
+        if (prerequisitesMet) {
+          semesterCourses.push(course);
+          semesterCredits += course.credits;
+          scheduledCourseIds.push(course.id);
+          remainingCourses.splice(i, 1);
+          console.log(`  Added ${course.code} (${course.credits} credits)`);
+        } else {
+          console.log(`  Skipped ${course.code} - prerequisites not met`);
+        }
+      }
 
-            // Add this semester to schedule
-            schedule.push({
-                semester: currentSemester,
-                year: currentYear,
-                courses: semesterCourses,
-                totalCredits: semesterCredits,
-            });
+      // Add semester to schedule
+      schedule.push({
+        semester: currentSemester,
+        year: currentYear,
+        courses: semesterCourses,
+        totalCredits: semesterCredits,
+      });
 
             console.log(
                 `  Semester total: ${semesterCredits} credits, ${semesterCourses.length} courses`
             );
 
-            // FIXED: Correct semester and year progression
-            if (currentSemester === "fall") {
-                currentSemester = "spring";
-                currentYear++; // Increment year when moving from fall to spring
-            } else {
-                currentSemester = "fall";
-                // Year already incremented, don't change it
-            }
+      // Progress to next semester
+      if (currentSemester === "fall") {
+        currentSemester = "spring";
+        currentYear++;
+      } else {
+        currentSemester = "fall";
+      }
 
             semesterCount++;
 
-            // If no courses were scheduled, force add one to prevent infinite loop
-            if (semesterCourses.length === 0 && remainingCourses.length > 0) {
-                console.log("  Warning: Force scheduling a course to avoid deadlock");
-                const forcedCourse = remainingCourses.shift();
-                schedule[schedule.length - 1].courses.push(forcedCourse);
-                schedule[schedule.length - 1].totalCredits += forcedCourse.credits;
-                scheduledCourseIds.push(forcedCourse.id);
-                console.log(
-                    `  Force added ${forcedCourse.code} (${forcedCourse.credits} credits)`
-                );
-            }
-        }
+      // Break if no progress made
+      if (semesterCourses.length === 0 && remainingCourses.length > 0) {
+        console.log(
+          `  Warning: Cannot schedule remaining ${remainingCourses.length} courses due to prerequisites`
+        );
+        break;
+      }
+    }
 
         return schedule;
     }
@@ -779,11 +835,31 @@ class BusinessLogic {
             },
         });
 
-        return completedSchedules.map((schedule) => ({
-            courseId: schedule.courseId,
-            grade: schedule.grade || "B",
-        }));
+    return completedSchedules.map((schedule) => ({
+      courseId: schedule.courseId,
+      grade: schedule.grade || "B",
+    }));
+  }
+
+  /**
+   * FIXED: Helper to check if course prerequisites are met
+   */
+  static async checkPrerequisitesMet(courseId, completedCourseIds) {
+    const prerequisites = await Prerequisite.findAll({
+      where: { courseId },
+      include: [
+        { model: Course, as: "prerequisiteCourse", attributes: ["id"] },
+      ],
+    });
+
+    for (const prereq of prerequisites) {
+      if (!completedCourseIds.includes(prereq.prerequisiteId)) {
+        return false;
+      }
     }
+
+    return true;
+  }
 }
 
 module.exports = BusinessLogic;
