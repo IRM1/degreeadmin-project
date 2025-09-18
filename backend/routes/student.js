@@ -4,7 +4,7 @@ const router = express.Router();
 const { authenticateToken, requireRole } = require('../middleware/auth');
 const BusinessLogic = require('../utils/businessLogic');
 const {User, UserProgram} = require('../models');
-const { Course, Program, Prerequisite} = require('../models');
+const { Course, Program, Prerequisite, Schedule} = require('../models');
 
 // GET /api/student/profile
 router.get('/profile', authenticateToken, requireRole('student'), async (req, res) => {
@@ -126,13 +126,22 @@ router.get('/schedule', authenticateToken, requireRole('student'), async (req, r
 
     try {
         const studentId = req.user.id;
-        const user = await User.findByPk(studentId);
-        res.json({
-            schedule: user.schedule
-        })
-    } catch (error){
-        res.status(500).json({error: "Failed to fetch schedule, from student.js"});
-    };
+
+        const schedules = await Schedule.findAll({
+            where: { studentId },
+            include: [{
+                model: Course,
+                as: 'course',
+                attributes: ['id', 'code', 'name', 'credits']
+            }],
+            order: [['year', 'ASC'], ['semester', 'ASC']]
+        });
+
+        res.json(schedules);
+    } catch (error) {
+        console.error('Error fetching schedule:', error);
+        res.status(500).json({ error: "Failed to fetch schedule" });
+    }
 
 });
 
@@ -140,11 +149,31 @@ router.get('/schedule', authenticateToken, requireRole('student'), async (req, r
 router.post('/schedule', authenticateToken, requireRole('student'), async (req, res) => {
 
     try {
+        const { action, courseId, semester, year } = req.body;
+        const studentId = req.user.id;
 
-        
-
+        if (action === 'add') {
+            const newSchedule = await Schedule.create({
+                studentId,
+                courseId,
+                semester,
+                year,
+                status: 'planned'
+            });
+            res.json({ success: true, data: newSchedule });
+        }
+        else if (action === 'remove') {
+            const deleted = await Schedule.destroy({
+                where: { studentId, courseId, semester, year }
+            });
+            res.json({ success: true, message: 'Course removed' });
+        }
+        else {
+            res.status(400).json({ error: 'Invalid action' });
+        }
     } catch (error) {
-        res.status(500).json({error: "Failed to create schedule, from student.js"});
+        console.error('Error updating schedule:', error);
+        res.status(500).json({ error: "Failed to update schedule" });
     }
 
 });
