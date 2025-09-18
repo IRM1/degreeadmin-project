@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import ApiService from "../services/api";
 import ApiTester from "../components/ApiTester";
+import MultiSemesterPlanner from "../components/MultiSemesterPlanner";
 
 const StudentDashboard = () => {
   const { user, logout } = useAuth();
@@ -13,6 +14,9 @@ const StudentDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState("overview");
+
+  // Multi-semester planner state - lifted to persist across tab switches
+  const [multiSemesterPlannerData, setMultiSemesterPlannerData] = useState(null);
 
   useEffect(() => {
     loadStudentData();
@@ -1142,6 +1146,7 @@ const StudentDashboard = () => {
               { id: "overview", label: "Overview" },
               { id: "programs", label: "My Programs" },
               { id: "schedule", label: "Schedule" },
+              { id: "multisemester", label: "Multi-Semester Planner" },
               { id: "approvals", label: "Approvals" },
               { id: "planning", label: "Degree Planning" },
               { id: "testing", label: "API Testing" },
@@ -1659,6 +1664,16 @@ const StudentDashboard = () => {
 
             {/* Semester Timeline View */}
             <SemesterTimelineSection />
+          </div>
+        )}
+
+        {/* Multi-Semester Planner Tab */}
+        {activeTab === "multisemester" && (
+          <div style={{ margin: "-2rem", marginTop: "0" }}>
+            <MultiSemesterPlanner
+              persistentData={multiSemesterPlannerData}
+              onDataChange={setMultiSemesterPlannerData}
+            />
           </div>
         )}
 

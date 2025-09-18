@@ -219,6 +219,30 @@ const MOCK_DATA = {
       semesterOffered: ["Fall", "Spring"],
       programId: 3,
     },
+    {
+      id: 6,
+      code: "CS4999",
+      name: "Senior Capstone Project",
+      credits: 3,
+      description: "Final project demonstrating mastery of computer science concepts",
+      prerequisites: [
+        { courseId: 4, courseCode: "CS2400", minimumGrade: "C" },
+      ],
+      semesterOffered: ["Fall"],
+      programId: 1,
+    },
+    {
+      id: 7,
+      code: "MTH3300",
+      name: "Statistics",
+      credits: 3,
+      description: "Introduction to statistical analysis and probability",
+      prerequisites: [
+        { courseId: 3, courseCode: "MTH2300", minimumGrade: "C" },
+      ],
+      semesterOffered: ["Spring"],
+      programId: 4,
+    },
   ],
   programs: [
     {
@@ -369,7 +393,7 @@ class ApiService {
 
     try {
       const response = await apiClient.get("/student/courses", {
-          params: filters
+        params: filters,
       });
       return response.data;
     } catch (error) {
