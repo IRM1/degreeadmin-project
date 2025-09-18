@@ -4,3 +4,6 @@ npm
 Sequelize
 bcrypt
 Axios
+UserPrograms
+BSCS
+MTH

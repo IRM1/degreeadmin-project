@@ -1,0 +1,267 @@
+{
+  "summary": {
+    "totalTests": 22,
+    "passedTests": 11,
+    "failedTests": 11,
+    "passRate": "50.0",
+    "duration": 55
+  },
+  "tests": [
+    {
+      "testName": "Simple Prerequisite Violation",
+      "passed": true,
+      "details": "Expected 1 conflicts, found 1",
+      "timestamp": "2025-09-18T15:28:20.163Z",
+      "data": [
+        {
+          "type": "prerequisite",
+          "courseCode": "CS1181",
+          "semester": "fall-2024",
+          "missingPrerequisite": "CS1180",
+          "minimumGrade": "C"
+        }
+      ]
+    },
+    {
+      "testName": "Complex Chain Violation",
+      "passed": false,
+      "details": "Expected 1 conflicts, found 4",
+      "timestamp": "2025-09-18T15:28:20.163Z",
+      "data": [
+        {
+          "type": "prerequisite",
+          "courseCode": "CS3100",
+          "semester": "fall-2024",
+          "missingPrerequisite": "CS1181",
+          "minimumGrade": "C"
+        },
+        {
+          "type": "prerequisite",
+          "courseCode": "CS3100",
+          "semester": "fall-2024",
+          "missingPrerequisite": "CEG3310",
+          "minimumGrade": "C"
+        },
+        {
+          "type": "prerequisite",
+          "courseCode": "CS3100",
+          "semester": "fall-2024",
+          "missingPrerequisite": "MTH2570",
+          "minimumGrade": "D"
+        },
+        {
+          "type": "prerequisite",
+          "courseCode": "CS3100",
+          "semester": "fall-2024",
+          "missingPrerequisite": "CS2200",
+          "minimumGrade": "D"
+        }
+      ]
+    },
+    {
+      "testName": "Valid Sequence",
+      "passed": false,
+      "details": "Expected 0 conflicts, found 1",
+      "timestamp": "2025-09-18T15:28:20.164Z",
+      "data": [
+        {
+          "type": "prerequisite",
+          "courseCode": "CS1180",
+          "semester": "fall-2024",
+          "missingPrerequisite": "MTH2300",
+          "minimumGrade": "D"
+        }
+      ]
+    },
+    {
+      "testName": "Multiple Prerequisites Missing",
+      "passed": false,
+      "details": "Expected 1 conflicts, found 3",
+      "timestamp": "2025-09-18T15:28:20.164Z",
+      "data": [
+        {
+          "type": "prerequisite",
+          "courseCode": "CEG2350",
+          "semester": "fall-2024",
+          "missingPrerequisite": "CS1160",
+          "minimumGrade": "D"
+        },
+        {
+          "type": "prerequisite",
+          "courseCode": "CEG2350",
+          "semester": "fall-2024",
+          "missingPrerequisite": "CS1180",
+          "minimumGrade": "D"
+        },
+        {
+          "type": "prerequisite",
+          "courseCode": "CEG2350",
+          "semester": "fall-2024",
+          "missingPrerequisite": "CEG2170",
+          "minimumGrade": "D"
+        }
+      ]
+    },
+    {
+      "testName": "Fall-only Course in Spring",
+      "passed": false,
+      "details": "Expected 1 conflicts, found 0",
+      "timestamp": "2025-09-18T15:28:20.164Z",
+      "data": []
+    },
+    {
+      "testName": "Spring-only Course in Fall",
+      "passed": false,
+      "details": "Expected 1 conflicts, found 0",
+      "timestamp": "2025-09-18T15:28:20.164Z",
+      "data": []
+    },
+    {
+      "testName": "Multiple Offering Violations",
+      "passed": false,
+      "details": "Expected 2 conflicts, found 0",
+      "timestamp": "2025-09-18T15:28:20.164Z",
+      "data": []
+    },
+    {
+      "testName": "Valid Semester Offerings",
+      "passed": true,
+      "details": "Expected 0 conflicts, found 0",
+      "timestamp": "2025-09-18T15:28:20.164Z",
+      "data": []
+    },
+    {
+      "testName": "Moderate Load",
+      "passed": true,
+      "details": "Expected overload: false, detected: false",
+      "timestamp": "2025-09-18T15:28:20.164Z"
+    },
+    {
+      "testName": "Heavy Load",
+      "passed": true,
+      "details": "Expected overload: true, detected: true",
+      "timestamp": "2025-09-18T15:28:20.164Z"
+    },
+    {
+      "testName": "Light Load",
+      "passed": true,
+      "details": "Expected overload: false, detected: false",
+      "timestamp": "2025-09-18T15:28:20.165Z"
+    },
+    {
+      "testName": "Complete CS Chain Violation",
+      "passed": false,
+      "details": "Chain violations expected: true, found: false",
+      "timestamp": "2025-09-18T15:28:20.165Z",
+      "data": []
+    },
+    {
+      "testName": "Partial Chain Completion",
+      "passed": true,
+      "details": "Chain violations expected: true, found: true",
+      "timestamp": "2025-09-18T15:28:20.165Z",
+      "data": [
+        {
+          "course": "CS1181",
+          "position": 0,
+          "prereqPosition": -1
+        }
+      ]
+    },
+    {
+      "testName": "Valid Chain Progression",
+      "passed": false,
+      "details": "Chain violations expected: false, found: true",
+      "timestamp": "2025-09-18T15:28:20.165Z",
+      "data": [
+        {
+          "course": "CS1181",
+          "position": 1,
+          "prereqPosition": 3
+        }
+      ]
+    },
+    {
+      "testName": "Business Analytics with Math Prerequisite",
+      "passed": false,
+      "details": "Expected 1 violations, found 0",
+      "timestamp": "2025-09-18T15:28:20.165Z",
+      "data": []
+    },
+    {
+      "testName": "Valid Cross-Program Sequence",
+      "passed": true,
+      "details": "Expected 0 violations, found 0",
+      "timestamp": "2025-09-18T15:28:20.165Z",
+      "data": []
+    },
+    {
+      "testName": "Industry Career Path Recommendations",
+      "passed": false,
+      "details": "Expected courses: CS1181, CS2400, BUS2100, Got: ",
+      "timestamp": "2025-09-18T15:28:20.166Z",
+      "data": []
+    },
+    {
+      "testName": "Accelerated Timeline Recommendations",
+      "passed": true,
+      "details": "High-credit recommendations for accelerated timeline: true",
+      "timestamp": "2025-09-18T15:28:20.166Z",
+      "data": [
+        {
+          "credits": 4,
+          "priority": "high",
+          "reason": "Essential for general career path"
+        },
+        {
+          "credits": 4,
+          "priority": "high",
+          "reason": "Essential for general career path"
+        }
+      ]
+    },
+    {
+      "testName": "Research Path Recommendations",
+      "passed": false,
+      "details": "Expected courses: MTH3300, CS1181, Got: ",
+      "timestamp": "2025-09-18T15:28:20.166Z",
+      "data": []
+    },
+    {
+      "testName": "Suboptimal Sequence Detection",
+      "passed": true,
+      "details": "Expected 1 optimizations, found 1",
+      "timestamp": "2025-09-18T15:28:20.166Z",
+      "data": [
+        {
+          "type": "sequence-optimization",
+          "description": "CS1180 should come before CS1181"
+        }
+      ]
+    },
+    {
+      "testName": "Load Balancing Optimization",
+      "passed": true,
+      "details": "Load balancing needed: true",
+      "timestamp": "2025-09-18T15:28:20.166Z",
+      "data": [
+        {
+          "type": "load-balancing",
+          "description": "Uneven load distribution: 15 max, 3 min credits"
+        },
+        {
+          "type": "sequence-optimization",
+          "description": "MTH2300 should come before CS1180"
+        }
+      ]
+    },
+    {
+      "testName": "Optimal Sequence",
+      "passed": true,
+      "details": "Expected 0 optimizations, found 0",
+      "timestamp": "2025-09-18T15:28:20.166Z",
+      "data": []
+    }
+  ],
+  "timestamp": "2025-09-18T15:28:20.166Z"
+}
