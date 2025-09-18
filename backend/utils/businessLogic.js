@@ -13,10 +13,104 @@ const { Op } = require("sequelize");
  */
 class BusinessLogic {
   /**
-   * Parse prerequisite string and validate course completion
-   * @param {number} courseId - Course ID to check prerequisites for
-   * @param {Array} completedCourses - Array of completed course objects
-   * @returns {Object} - Validation result with status and details
+   * Validate prerequisite requirements for a specific course
+   *
+   * @description Validates whether a student has completed all prerequisite courses
+   * with the required minimum grades for a given course. Handles complex prerequisite
+   * chains and grade requirements. Critical for course registration validation in APIs.
+   *
+   * @param {string} courseCode - Course code to validate prerequisites for (e.g., 'CS201')
+   * @param {Object[]} completedCourses - Array of student's completed course records
+   * @param {string} completedCourses[].code - Course code of completed course
+   * @param {string} [completedCourses[].grade] - Letter grade received ('A'|'B'|'C'|'D'|'F')
+   * @param {number} [completedCourses[].courseId] - Optional course ID for internal tracking
+   *
+   * @returns {Promise<Object>} Prerequisite validation result for API response
+   * @returns {boolean} returns.isValid - Whether all prerequisites are satisfied
+   * @returns {string} returns.message - Human-readable validation summary
+   * @returns {Object[]} returns.missingPrerequisites - Array of unmet prerequisites
+   * @returns {string} returns.missingPrerequisites[].courseCode - Required prerequisite course code
+   * @returns {string} returns.missingPrerequisites[].courseName - Required prerequisite course name
+   * @returns {string} [returns.missingPrerequisites[].minimumGrade] - Minimum grade required
+   * @returns {string} [returns.missingPrerequisites[].actualGrade] - Grade received (if applicable)
+   * @returns {string} returns.missingPrerequisites[].reason - Reason for failure ('Course not completed'|'Insufficient grade')
+   * @returns {string} [returns.error] - Error message if validation fails due to system issues
+   *
+   * @throws {Error} When database queries fail or course lookup fails
+   *
+   * @example
+   * // Basic prerequisite validation for course registration
+   * const completedCourses = [
+   *   { code: 'CS101', grade: 'B' },
+   *   { code: 'MATH201', grade: 'A' }
+   * ];
+   * const validation = await BusinessLogic.validatePrerequisites('CS201', completedCourses);
+   *
+   * @example
+   * // Successful validation API response:
+   * // {
+   * //   isValid: true,
+   * //   message: "All prerequisites met",
+   * //   missingPrerequisites: []
+   * // }
+   *
+   * @example
+   * // Failed validation API response:
+   * // {
+   * //   isValid: false,
+   * //   message: "Missing 2 prerequisites",
+   * //   missingPrerequisites: [
+   * //     {
+   * //       courseCode: 'CS101',
+   * //       courseName: 'Introduction to Programming',
+   * //       minimumGrade: 'C',
+   * //       reason: 'Course not completed'
+   * //     },
+   * //     {
+   * //       courseCode: 'MATH201',
+   * //       courseName: 'Calculus I',
+   * //       minimumGrade: 'B',
+   * //       actualGrade: 'C',
+   * //       reason: 'Insufficient grade'
+   * //     }
+   * //   ]
+   * // }
+   *
+   * @example
+   * // API endpoint integration for course registration
+   * app.post('/api/courses/validate-prerequisites', async (req, res) => {
+   *   try {
+   *     const { courseCode, studentId } = req.body;
+   *
+   *     // Get student's completed courses from schedule
+   *     const completedCourses = await Schedule.findAll({
+   *       where: { studentId, status: 'completed' },
+   *       include: [{ model: Course, attributes: ['code'] }]
+   *     });
+   *
+   *     const courseData = completedCourses.map(s => ({
+   *       code: s.course.code,
+   *       grade: s.grade
+   *     }));
+   *
+   *     const validation = await BusinessLogic.validatePrerequisites(courseCode, courseData);
+   *
+   *     res.json({
+   *       success: validation.isValid,
+   *       data: validation,
+   *       canRegister: validation.isValid
+   *     });
+   *   } catch (error) {
+   *     res.status(500).json({
+   *       success: false,
+   *       error: 'Prerequisite validation failed',
+   *       details: error.message
+   *     });
+   *   }
+   * });
+   *
+   * @since 1.0.0
+   * @memberof BusinessLogic
    */
   static async validatePrerequisites(courseCode, completedCourses) {
     try {
@@ -611,12 +705,74 @@ class BusinessLogic {
 
   /**
    * Generate optimal course schedule for remaining semesters
-   * @param {number} userId - Student user ID
-   * @param {Object} options - Scheduling options
-   * @returns {Object} - Suggested course schedule
-   */
-  /**
-   * UPDATED: Main generateCourseSchedule function with improved algorithm
+   *
+   * @description Generates a comprehensive, semester-by-semester course schedule for a student
+   * based on their enrolled programs, completed courses, and prerequisite requirements.
+   * Handles cross-program prerequisites and optimizes course sequencing.
+   *
+   * @param {number} userId - Student user ID from the Users table
+   * @param {Object} [options={}] - Scheduling configuration options
+   * @param {string} [options.startSemester='fall'] - Starting semester ('fall' or 'spring')
+   * @param {number} [options.startYear=2024] - Starting year (4-digit year)
+   * @param {number} [options.maxCreditsPerSemester=15] - Maximum credits allowed per semester
+   *
+   * @returns {Promise<Object>} Complete schedule object for API response
+   * @returns {Object} returns.recommendedSchedule - Array of semester objects
+   * @returns {Object[]} returns.recommendedSchedule[] - Individual semester schedule
+   * @returns {string} returns.recommendedSchedule[].semester - Semester name ('fall'|'spring')
+   * @returns {number} returns.recommendedSchedule[].year - Academic year
+   * @returns {Object[]} returns.recommendedSchedule[].courses - Courses for this semester
+   * @returns {number} returns.recommendedSchedule[].courses[].id - Course ID
+   * @returns {string} returns.recommendedSchedule[].courses[].code - Course code (e.g., 'CS101')
+   * @returns {string} returns.recommendedSchedule[].courses[].name - Course name
+   * @returns {number} returns.recommendedSchedule[].courses[].credits - Credit hours
+   * @returns {string[]} returns.recommendedSchedule[].courses[].semesterOffered - Available semesters
+   * @returns {string} returns.recommendedSchedule[].courses[].programCode - Owning program code
+   * @returns {string} returns.recommendedSchedule[].courses[].programType - Program type ('major'|'minor')
+   * @returns {string} returns.recommendedSchedule[].courses[].accessType - Access type ('direct'|'prerequisite')
+   * @returns {number} returns.recommendedSchedule[].totalCredits - Total semester credits
+   * @returns {Object} returns.summary - Schedule summary metrics
+   * @returns {number} returns.summary.totalCoursesRemaining - Unscheduled courses count
+   * @returns {number} returns.summary.totalCreditsRemaining - Unscheduled credits total
+   * @returns {number} returns.summary.estimatedSemesters - Total semesters in schedule
+   * @returns {Object|null} returns.summary.estimatedGraduation - Projected graduation
+   * @returns {string} returns.summary.estimatedGraduation.semester - Graduation semester
+   * @returns {number} returns.summary.estimatedGraduation.year - Graduation year
+   * @returns {Object} returns.courseBreakdown - Course organization data
+   * @returns {Object} returns.courseBreakdown.byProgram - Courses grouped by program
+   *
+   * @throws {Error} When database queries fail or user has no enrolled programs
+   *
+   * @example
+   * // Basic usage for POST /schedule endpoint
+   * const schedule = await BusinessLogic.generateCourseSchedule(userId, {
+   *   startSemester: 'spring',
+   *   startYear: 2025,
+   *   maxCreditsPerSemester: 16
+   * });
+   *
+   * // API Response structure for frontend:
+   * // {
+   * //   success: true,
+   * //   data: schedule,
+   * //   message: "Schedule generated successfully"
+   * // }
+   *
+   * @example
+   * // Error handling for API endpoints
+   * try {
+   *   const schedule = await BusinessLogic.generateCourseSchedule(userId);
+   *   res.json({ success: true, data: schedule });
+   * } catch (error) {
+   *   res.status(500).json({
+   *     success: false,
+   *     error: 'Failed to generate schedule',
+   *     details: error.message
+   *   });
+   * }
+   *
+   * @since 1.0.0
+   * @memberof BusinessLogic
    */
   static async generateCourseSchedule(userId, options = {}) {
     try {
@@ -938,10 +1094,115 @@ class BusinessLogic {
   }
 
   /**
-   * Validate a proposed course schedule for conflicts
-   * @param {number} userId - Student user ID
-   * @param {Object} proposedSchedule - Proposed schedule object
-   * @returns {Object} - Validation result
+   * Validate a proposed course schedule for conflicts and issues
+   *
+   * @description Comprehensive validation of a student's proposed course schedule.
+   * Checks for prerequisite conflicts, course availability by semester, credit overloads,
+   * and enrollment requirements. Essential for POST /schedule validation and GET /schedule verification.
+   *
+   * @param {number} userId - Student user ID from the Users table
+   * @param {Object[]} proposedSchedule - Array of semester schedule objects to validate
+   * @param {string} proposedSchedule[].semester - Semester name ('fall'|'spring'|'summer')
+   * @param {number} proposedSchedule[].year - Academic year (4-digit)
+   * @param {Object[]} proposedSchedule[].courses - Array of course objects for the semester
+   * @param {number} proposedSchedule[].courses[].id - Course ID from Courses table
+   * @param {string} proposedSchedule[].courses[].code - Course code (e.g., 'CS101')
+   * @param {string} proposedSchedule[].courses[].name - Course name
+   * @param {number} proposedSchedule[].courses[].credits - Credit hours for the course
+   * @param {string[]} proposedSchedule[].courses[].semesterOffered - Semesters when course is available
+   *
+   * @returns {Promise<Object>} Comprehensive validation result for API response
+   * @returns {boolean} returns.isValid - Overall schedule validity (true if no conflicts)
+   * @returns {Object[]} returns.conflicts - Array of blocking conflicts that prevent schedule
+   * @returns {string} returns.conflicts[].type - Conflict type ('prerequisite'|'availability')
+   * @returns {string} returns.conflicts[].course - Course code with conflict
+   * @returns {string} returns.conflicts[].semester - Semester where conflict occurs
+   * @returns {Object[]|string} returns.conflicts[].details - Detailed conflict information
+   * @returns {Object[]} returns.warnings - Array of non-blocking warnings
+   * @returns {string} returns.warnings[].type - Warning type ('overload'|'underload')
+   * @returns {string} returns.warnings[].semester - Semester with warning
+   * @returns {number} returns.warnings[].credits - Credit count causing warning
+   * @returns {string} returns.warnings[].details - Warning description
+   * @returns {Object} returns.summary - Validation summary metrics
+   * @returns {number} returns.summary.totalConflicts - Count of blocking conflicts
+   * @returns {number} returns.summary.totalWarnings - Count of warnings
+   *
+   * @throws {Error} When database queries fail or invalid schedule format provided
+   *
+   * @example
+   * // API endpoint validation for POST /schedule
+   * const validationResult = await BusinessLogic.validateScheduleConflicts(userId, [
+   *   {
+   *     semester: 'fall',
+   *     year: 2025,
+   *     courses: [
+   *       { id: 1, code: 'CS101', name: 'Intro Programming', credits: 3, semesterOffered: ['fall', 'spring'] },
+   *       { id: 2, code: 'MATH201', name: 'Calculus I', credits: 4, semesterOffered: ['fall', 'spring'] }
+   *     ]
+   *   }
+   * ]);
+   *
+   * @example
+   * // API Response for successful validation:
+   * // {
+   * //   success: true,
+   * //   data: {
+   * //     isValid: true,
+   * //     conflicts: [],
+   * //     warnings: [
+   * //       {
+   * //         type: 'underload',
+   * //         semester: 'fall 2025',
+   * //         credits: 7,
+   * //         details: 'May not meet full-time enrollment requirements'
+   * //       }
+   * //     ],
+   * //     summary: { totalConflicts: 0, totalWarnings: 1 }
+   * //   }
+   * // }
+   *
+   * @example
+   * // API Response for schedule with conflicts:
+   * // {
+   * //   success: false,
+   * //   data: {
+   * //     isValid: false,
+   * //     conflicts: [
+   * //       {
+   * //         type: 'prerequisite',
+   * //         course: 'CS201',
+   * //         semester: 'fall 2025',
+   * //         details: [
+   * //           {
+   * //             courseCode: 'CS101',
+   * //             courseName: 'Intro Programming',
+   * //             minimumGrade: 'C',
+   * //             reason: 'Course not completed'
+   * //           }
+   * //         ]
+   * //       }
+   * //     ],
+   * //     warnings: [],
+   * //     summary: { totalConflicts: 1, totalWarnings: 0 }
+   * //   },
+   * //   message: "Schedule validation failed"
+   * // }
+   *
+   * @example
+   * // Error handling in API endpoint
+   * try {
+   *   const validation = await BusinessLogic.validateScheduleConflicts(userId, schedule);
+   *   if (validation.isValid) {
+   *     res.json({ success: true, data: validation });
+   *   } else {
+   *     res.status(400).json({ success: false, data: validation, message: 'Schedule has conflicts' });
+   *   }
+   * } catch (error) {
+   *   res.status(500).json({ success: false, error: 'Validation failed', details: error.message });
+   * }
+   *
+   * @since 1.0.0
+   * @memberof BusinessLogic
    */
   static async validateScheduleConflicts(userId, proposedSchedule) {
     try {
