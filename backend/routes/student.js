@@ -7,7 +7,6 @@ const {User, UserProgram} = require('../models');
 const { Course, Program, Prerequisite} = require('../models');
 
 // GET /api/student/profile
-// TODO: This is the first step. This is basic profile data for Student
 router.get('/profile', authenticateToken, requireRole('student'), async (req, res) => {
     // Student profile logic
     try {
@@ -75,8 +74,6 @@ router.get('/available-programs', authenticateToken, requireRole('student'), asy
 });
 
 // GET /api/student/courses
-// TODO: This is where the main problem lies. The `.filter` function is NOT a function error
-
 router.get('/courses', authenticateToken, requireRole('student'), async (req, res) => {
     try {
         const courses = await Course.findAll({
@@ -125,7 +122,6 @@ router.get('/courses', authenticateToken, requireRole('student'), async (req, re
 });
 
 // GET /api/student/schedule
-// TODO: This is the third step. Uses BusinessLogic functions
 router.get('/schedule', authenticateToken, requireRole('student'), async (req, res) => {
 
     try {
@@ -140,8 +136,7 @@ router.get('/schedule', authenticateToken, requireRole('student'), async (req, r
 
 });
 
-// GET api/student/courses
-// TODO: This is the fourth step. Uses BusinessLogic functions
+// POST api/student/courses
 router.post('/schedule', authenticateToken, requireRole('student'), async (req, res) => {
 
     try {
@@ -155,19 +150,43 @@ router.post('/schedule', authenticateToken, requireRole('student'), async (req, 
 });
 
 // POST /api/student/programs/request
-// TODO: This is the fourth step. Uses BusinessLogic functions
 router.post('/programs/request', authenticateToken, requireRole('student'), async (req, res) => {
 
     try {
+        const {programId, requestType} = req.body; // Id (lower case D)
+        console.log('Request received: ', {programId, requestType});
 
+        // If programId OR requestType do NOT exist
+        if(!programId || !requestType) {
+            return res.status(400).json({error: "Missing programId or requestType"});
+        }
 
+        // Finding the program
+        const program = await Program.findByPk(programId);
+        if (!program) {
+            return res.status(404).json({error: "Program not found"});
+        }
 
+        // Create the approval request
+        const studentId = req.user.id;
 
+        // For now, only returning success - approval system will be integrated later
+        return res.json({
+            success: true,
+            message: `${requestType} request for ${program.name} submitted successfully`,
+            requestId: Math.floor(Math.random() * 1000) + 1,
+            program: {
+                id: program.id,
+                code: program.code,
+                name: program.name,
+                type: program.type
+            }
+        });
 
     } catch (error) {
+        console.error("Error processing program request:", error);
         res.status(500).json({error: "Failed to fetch programs, from student.js"});
     }
-
 });
 
 module.exports = router;
