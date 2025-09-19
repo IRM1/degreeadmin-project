@@ -1,6 +1,6 @@
-// Save as: backend/verifyStudentPrograms.js
+// Save as: backend/verifyStudentPrograms.js (replace existing file)
 
-const { User, Program, UserProgram } = require("./models");
+const { User, Program } = require("./models");
 
 async function verifyStudentProgramCombinations() {
   try {
@@ -15,20 +15,17 @@ async function verifyStudentProgramCombinations() {
       "Student 5": { majors: 2, minors: 2 },
     };
 
-    // Get all students with their programs
+    // Get all students with their programs (using the working pattern from earlier)
     const students = await User.findAll({
       where: { role: "student" },
       include: [
         {
-          model: UserProgram,
-          include: [
-            {
-              model: Program,
-              attributes: ["code", "name", "type"],
-            },
-          ],
+          model: Program,
+          as: "programs",
+          attributes: ["code", "name", "type"],
         },
       ],
+      attributes: ["username", "firstName", "lastName"],
       order: ["id"],
     });
 
@@ -49,13 +46,9 @@ async function verifyStudentProgramCombinations() {
       }
 
       // Count majors and minors
-      const programs = student.UserPrograms || [];
-      const majors = programs.filter(
-        (up) => up.Program && up.Program.type === "major"
-      );
-      const minors = programs.filter(
-        (up) => up.Program && up.Program.type === "minor"
-      );
+      const programs = student.programs || [];
+      const majors = programs.filter((p) => p.type === "major");
+      const minors = programs.filter((p) => p.type === "minor");
 
       console.log(
         `${studentLabel}: ${student.username} (${student.firstName} ${student.lastName})`
@@ -68,14 +61,10 @@ async function verifyStudentProgramCombinations() {
       );
 
       if (majors.length > 0) {
-        console.log(
-          `  Majors: ${majors.map((m) => m.Program.code).join(", ")}`
-        );
+        console.log(`  Majors: ${majors.map((m) => m.code).join(", ")}`);
       }
       if (minors.length > 0) {
-        console.log(
-          `  Minors: ${minors.map((m) => m.Program.code).join(", ")}`
-        );
+        console.log(`  Minors: ${minors.map((m) => m.code).join(", ")}`);
       }
 
       // Check compliance
@@ -120,17 +109,6 @@ async function verifyStudentProgramCombinations() {
           `  - ${issue.student} (${issue.username}): Expected ${issue.expected.majors}M/${issue.expected.minors}m, Got ${issue.actual.majors}M/${issue.actual.minors}m`
         );
       });
-
-      console.log("\n=== RECOMMENDED FIXES ===");
-      console.log("Run the following script to fix program assignments:");
-      console.log("node backend/fixStudentPrograms.js");
-    }
-
-    // Check if we have enough students
-    if (students.length < 5) {
-      console.log(
-        `\n⚠️  WARNING: Only ${students.length} students found, need 5 per requirements`
-      );
     }
 
     return complianceIssues.length === 0;

@@ -1,0 +1,1034 @@
+/* Timeline Impact Preview Styles */
+
+.impact-preview {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 80vh;
+  min-width: 800px;
+}
+
+/* Preview Header */
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 30px;
+  background: linear-gradient(135deg, #6f42c1 0%, #007bff 100%);
+  color: white;
+}
+
+.header-title h3 {
+  margin: 0 0 10px 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.impact-badge {
+  display: flex;
+  gap: 12px;
+}
+
+.feasibility-badge,
+.risk-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.feasibility-badge.feasible {
+  background: rgba(40, 167, 69, 0.2);
+  border: 1px solid rgba(40, 167, 69, 0.5);
+}
+
+.feasibility-badge.challenging {
+  background: rgba(255, 193, 7, 0.2);
+  border: 1px solid rgba(255, 193, 7, 0.5);
+}
+
+.risk-badge.risk-low {
+  background: rgba(40, 167, 69, 0.2);
+  border: 1px solid rgba(40, 167, 69, 0.5);
+}
+
+.risk-badge.risk-medium {
+  background: rgba(255, 193, 7, 0.2);
+  border: 1px solid rgba(255, 193, 7, 0.5);
+}
+
+.risk-badge.risk-high {
+  background: rgba(220, 53, 69, 0.2);
+  border: 1px solid rgba(220, 53, 69, 0.5);
+}
+
+.close-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  font-size: 1.5rem;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Preview Tabs */
+.preview-tabs {
+  background: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+  display: flex;
+  padding: 0 30px;
+}
+
+.tab-btn {
+  background: none;
+  border: none;
+  padding: 15px 20px;
+  font-size: 0.9rem;
+  color: #6c757d;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.tab-btn:hover {
+  background: rgba(111, 66, 193, 0.1);
+  color: #6f42c1;
+}
+
+.tab-btn.active {
+  color: #6f42c1;
+  border-bottom-color: #6f42c1;
+  background: white;
+  font-weight: 500;
+}
+
+/* Preview Content */
+.preview-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 30px;
+}
+
+/* Overview Tab */
+.overview-tab {
+  max-width: none;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.metric-card {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  transition: all 0.2s;
+}
+
+.metric-card:hover {
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+.metric-card.primary {
+  background: linear-gradient(135deg, #6f42c1, #007bff);
+  color: white;
+  border: none;
+}
+
+.metric-card.positive {
+  border-color: #28a745;
+  background: linear-gradient(135deg, #f8fff9, #ffffff);
+}
+
+.metric-card.warning {
+  border-color: #ffc107;
+  background: linear-gradient(135deg, #fffbf0, #ffffff);
+}
+
+.metric-icon {
+  font-size: 2rem;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+}
+
+.metric-card.primary .metric-icon {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.metric-content {
+  flex: 1;
+}
+
+.metric-value {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.metric-label {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Progress Section */
+.progress-section {
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 30px;
+}
+
+.progress-section h4 {
+  margin: 0 0 20px 0;
+  color: #495057;
+  font-size: 1.1rem;
+}
+
+.progress-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.progress-item {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  border: 1px solid #e9ecef;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-weight: 500;
+  color: #495057;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 12px;
+  background: #e9ecef;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.3s ease;
+}
+
+.progress-fill.baseline {
+  background: linear-gradient(90deg, #28a745, #20c997);
+}
+
+.progress-fill.coop {
+  background: linear-gradient(90deg, #007bff, #6f42c1);
+}
+
+/* Recommendations Section */
+.recommendations-section {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  padding: 25px;
+}
+
+.recommendations-section h4 {
+  margin: 0 0 20px 0;
+  color: #495057;
+  font-size: 1.1rem;
+}
+
+.recommendations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.recommendation-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border-left: 4px solid #007bff;
+}
+
+.rec-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.rec-text {
+  flex: 1;
+  color: #495057;
+  line-height: 1.5;
+}
+
+.no-recommendations {
+  text-align: center;
+  padding: 30px;
+  color: #6c757d;
+}
+
+/* Timeline Tab */
+.timeline-tab {
+  max-width: none;
+}
+
+.timeline-comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+.schedule-container {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.schedule-container h5 {
+  margin: 0 0 20px 0;
+  color: #495057;
+  font-size: 1.1rem;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.semester-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.semester-block {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 15px;
+}
+
+.semester-block.baseline {
+  border-left: 4px solid #28a745;
+}
+
+.semester-block.coop {
+  border-left: 4px solid #007bff;
+}
+
+.semester-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.semester-label {
+  font-weight: 600;
+  color: #495057;
+}
+
+.course-count {
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+.course-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.course-item {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 0.8rem;
+  color: #495057;
+}
+
+.more-courses {
+  font-size: 0.75rem;
+  color: #6c757d;
+  font-style: italic;
+  padding: 4px 8px;
+}
+
+.schedule-summary {
+  background: #f8f9fa;
+  border-radius: 6px;
+  padding: 15px;
+  border: 1px solid #e9ecef;
+}
+
+.summary-stat {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+}
+
+.summary-stat:last-child {
+  margin-bottom: 0;
+  font-weight: 600;
+  color: #495057;
+}
+
+.no-data {
+  text-align: center;
+  color: #6c757d;
+  padding: 40px;
+  font-style: italic;
+}
+
+.impact-summary-detailed {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  padding: 25px;
+}
+
+.impact-summary-detailed h4 {
+  margin: 0 0 20px 0;
+  color: #495057;
+  font-size: 1.1rem;
+}
+
+.impact-details {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.impact-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.impact-row:last-child {
+  border-bottom: none;
+}
+
+.impact-row span:first-child {
+  color: #495057;
+  font-weight: 500;
+}
+
+.impact-row span.warning {
+  color: #ffc107;
+  font-weight: 600;
+}
+
+.impact-row span.positive {
+  color: #28a745;
+  font-weight: 600;
+}
+
+/* Risk Tab */
+.risk-tab {
+  max-width: none;
+}
+
+.risk-overview {
+  margin-bottom: 30px;
+}
+
+.risk-level-card {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  padding: 30px;
+  text-align: center;
+}
+
+.risk-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 30px;
+  border-radius: 25px;
+  color: white;
+  font-weight: 600;
+}
+
+.risk-icon {
+  font-size: 1.5rem;
+}
+
+.risk-level {
+  font-size: 1.1rem;
+  letter-spacing: 1px;
+}
+
+.risk-factors {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 30px;
+}
+
+.risk-factors h4 {
+  margin: 0 0 20px 0;
+  color: #495057;
+  font-size: 1.1rem;
+}
+
+.concerns-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.concern-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  background: #fff3cd;
+  border: 1px solid #ffeaa7;
+  border-radius: 8px;
+}
+
+.concern-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.concern-text {
+  flex: 1;
+  color: #856404;
+  line-height: 1.5;
+}
+
+.no-concerns {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  background: #d4edda;
+  border: 1px solid #c3e6cb;
+  border-radius: 8px;
+  color: #155724;
+}
+
+.positive-icon {
+  font-size: 1.2rem;
+}
+
+.detailed-risks {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 30px;
+}
+
+.detailed-risks h4 {
+  margin: 0 0 25px 0;
+  color: #495057;
+  font-size: 1.1rem;
+}
+
+.risk-category {
+  margin-bottom: 25px;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.risk-category h5 {
+  margin: 0 0 15px 0;
+  color: #495057;
+  font-size: 1rem;
+}
+
+.risk-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+  font-size: 0.9rem;
+}
+
+.severity-badge,
+.risk-badge {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.severity-badge.severity-low,
+.risk-badge.risk-low {
+  background: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.severity-badge.severity-medium,
+.risk-badge.risk-medium {
+  background: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeaa7;
+}
+
+.severity-badge.severity-high,
+.risk-badge.risk-high {
+  background: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+.disrupted-chains,
+.delayed-courses {
+  margin-top: 15px;
+}
+
+.disrupted-chains h6,
+.delayed-courses h6 {
+  margin: 0 0 10px 0;
+  color: #495057;
+  font-size: 0.9rem;
+}
+
+.chain-item,
+.delayed-item {
+  padding: 8px 12px;
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+  color: #495057;
+}
+
+.mitigation-strategies {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  padding: 25px;
+}
+
+.mitigation-strategies h4 {
+  margin: 0 0 20px 0;
+  color: #495057;
+  font-size: 1.1rem;
+}
+
+.strategies-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.strategy-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 18px;
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  border-left: 4px solid #007bff;
+}
+
+.strategy-icon {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.strategy-content {
+  flex: 1;
+}
+
+.strategy-content strong {
+  display: block;
+  color: #495057;
+  margin-bottom: 5px;
+  font-size: 0.95rem;
+}
+
+.strategy-content span {
+  color: #6c757d;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* Alternatives Tab */
+.alternatives-tab {
+  max-width: none;
+}
+
+.alternatives-intro {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.alternatives-intro h4 {
+  margin: 0 0 10px 0;
+  color: #495057;
+  font-size: 1.2rem;
+}
+
+.alternatives-intro p {
+  margin: 0;
+  color: #6c757d;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.alternatives-list {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  margin-bottom: 30px;
+}
+
+.alternative-card {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  padding: 25px;
+}
+
+.alternative-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.alternative-icon {
+  font-size: 2rem;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #007bff, #6f42c1);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.alternative-header h5 {
+  margin: 0;
+  color: #495057;
+  font-size: 1.1rem;
+  flex: 1;
+}
+
+.alternative-details {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.proposed-semesters strong {
+  display: block;
+  margin-bottom: 10px;
+  color: #495057;
+  font-size: 0.95rem;
+}
+
+.semester-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.semester-tag {
+  background: #e7f3ff;
+  color: #0056b3;
+  border: 1px solid #b3d7ff;
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.duration {
+  font-size: 0.75rem;
+  opacity: 0.8;
+  margin-left: 4px;
+}
+
+.benefits-tradeoffs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.benefits,
+.tradeoffs {
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.benefits {
+  background: #d4edda;
+  border: 1px solid #c3e6cb;
+}
+
+.tradeoffs {
+  background: #fff3cd;
+  border: 1px solid #ffeaa7;
+}
+
+.benefits h6 {
+  margin: 0 0 10px 0;
+  color: #155724;
+  font-size: 0.9rem;
+}
+
+.tradeoffs h6 {
+  margin: 0 0 10px 0;
+  color: #856404;
+  font-size: 0.9rem;
+}
+
+.benefits ul,
+.tradeoffs ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.benefits li,
+.tradeoffs li {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  margin-bottom: 4px;
+}
+
+.benefits li {
+  color: #155724;
+}
+
+.tradeoffs li {
+  color: #856404;
+}
+
+.no-alternatives {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  padding: 40px;
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.no-alternatives-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.no-alt-icon {
+  font-size: 3rem;
+  opacity: 0.5;
+}
+
+.no-alternatives h5 {
+  margin: 0;
+  color: #495057;
+  font-size: 1.1rem;
+}
+
+.no-alternatives p {
+  margin: 0;
+  color: #6c757d;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  max-width: 400px;
+}
+
+.general-recommendations {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  padding: 25px;
+}
+
+.general-recommendations h4 {
+  margin: 0 0 20px 0;
+  color: #495057;
+  font-size: 1.1rem;
+}
+
+.recommendations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.recommendation-card {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  transition: all 0.2s;
+}
+
+.recommendation-card:hover {
+  border-color: #007bff;
+  box-shadow: 0 2px 8px rgba(0, 123, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+.recommendation-card .rec-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.rec-content {
+  flex: 1;
+}
+
+.rec-content strong {
+  display: block;
+  color: #495057;
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+}
+
+.rec-content p {
+  margin: 0;
+  color: #6c757d;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .impact-preview {
+    min-width: 600px;
+  }
+
+  .timeline-comparison {
+    grid-template-columns: 1fr;
+  }
+
+  .benefits-tradeoffs {
+    grid-template-columns: 1fr;
+  }
+
+  .recommendations-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .impact-preview {
+    min-width: 95vw;
+  }
+
+  .preview-header {
+    padding: 15px 20px;
+  }
+
+  .header-title h3 {
+    font-size: 1.2rem;
+  }
+
+  .impact-badge {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .preview-tabs {
+    padding: 0 20px;
+    overflow-x: auto;
+  }
+
+  .preview-content {
+    padding: 20px;
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .metric-card {
+    padding: 15px;
+  }
+
+  .metric-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 1.5rem;
+  }
+
+  .metric-value {
+    font-size: 1.1rem;
+  }
+
+  .alternative-header {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .alternative-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 1.5rem;
+  }
+}

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import ApiService from "../services/api";
+import CoopRequestDashboard from './coop/CoopRequestDashboard';
 
 const MultiSemesterPlanner = ({ persistentData, onDataChange }) => {
   const [semesters, setSemesters] = useState({});
@@ -49,6 +50,8 @@ const MultiSemesterPlanner = ({ persistentData, onDataChange }) => {
     coopPlans: false // planning for co-op semesters
   });
   const [showRecommendationPanel, setShowRecommendationPanel] = useState(false);
+  const [showCoopDashboard, setShowCoopDashboard] = useState(false);
+  const [user, setUser] = useState(null);
 
   // Generate 8 semesters (4 years) starting from Fall 2024
   const generateSemesters = () => {
@@ -205,6 +208,14 @@ const MultiSemesterPlanner = ({ persistentData, onDataChange }) => {
       // Load available courses
       const courses = await ApiService.getCourses();
       setAvailableCourses(courses);
+
+      // Load user data for co-op functionality
+      try {
+        const userData = await ApiService.getCurrentUser();
+        setUser(userData);
+      } catch (userError) {
+        console.error("Failed to load user data:", userError);
+      }
 
     } catch (error) {
       console.error("Error loading data:", error);
@@ -3470,6 +3481,23 @@ const MultiSemesterPlanner = ({ persistentData, onDataChange }) => {
               >
                 🔄 Refresh
               </button>
+
+              <button
+                className="coop-button"
+                onClick={() => setShowCoopDashboard(true)}
+                style={{
+                  backgroundColor: "#6f42c1",
+                  borderColor: "#6f42c1",
+                  color: "white",
+                  border: "none",
+                  fontSize: "0.9rem",
+                  padding: "0.5rem 1rem",
+                  borderRadius: "4px",
+                  cursor: "pointer"
+                }}
+              >
+                💼 Co-op Requests
+              </button>
             </div>
           </div>
 
@@ -4923,6 +4951,37 @@ const MultiSemesterPlanner = ({ persistentData, onDataChange }) => {
                 Close
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Render co-op dashboard as modal */}
+      {showCoopDashboard && (
+        <div className="modal-overlay" style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0, 0, 0, 0.5)',
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'center',
+          zIndex: 1000,
+          padding: '10px',
+          overflow: 'auto'
+        }}>
+          <div style={{
+            width: '100%',
+            maxWidth: '1200px',
+            maxHeight: '95vh',
+            margin: 'auto',
+            overflowY: 'auto'
+          }}>
+            <CoopRequestDashboard
+              user={user}
+              onClose={() => setShowCoopDashboard(false)}
+            />
           </div>
         </div>
       )}

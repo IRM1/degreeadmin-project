@@ -5,9 +5,9 @@ const { authenticateToken, requireRole } = require("../middleware/auth");
 const BusinessLogic = require("../utils/businessLogic");
 const { User, UserProgram } = require("../models");
 const { Course, Program, Prerequisite } = require("../models");
+const { Schedule } = require("../models");
 
 // GET /api/student/profile
-// TODO: This is the first step. This is basic profile data for Student
 router.get(
   "/profile",
   authenticateToken,
@@ -103,8 +103,6 @@ router.get(
 );
 
 // GET /api/student/courses
-// TODO: This is where the main problem lies. The `.filter` function is NOT a function error
-
 router.get(
   "/courses",
   authenticateToken,
@@ -158,7 +156,6 @@ router.get(
 );
 
 // GET /api/student/schedule
-// TODO: This is the third step. Uses BusinessLogic functions
 router.get(
   "/schedule",
   authenticateToken,
@@ -166,36 +163,30 @@ router.get(
   async (req, res) => {
     try {
       const studentId = req.user.id;
-      const user = await User.findByPk(studentId);
-      res.json({
-        schedule: user.schedule,
+
+      const schedules = await Schedule.findAll({
+        where: { studentId },
+        include: [
+          {
+            model: Course,
+            as: "course",
+            attributes: ["id", "code", "name", "credits"],
+          },
+        ],
+        order: [
+          ["year", "ASC"],
+          ["semester", "ASC"],
+        ],
       });
+
+      res.json(schedules);
     } catch (error) {
-      res
-        .status(500)
-        .json({ error: "Failed to fetch schedule, from student.js" });
+      console.error("Error fetching schedule:", error);
+      res.status(500).json({ error: "Failed to fetch schedule" });
     }
   }
 );
 
-// GET api/student/courses
-// TODO: This is the fourth step. Uses BusinessLogic functions
-router.post(
-  "/schedule",
-  authenticateToken,
-  requireRole("student"),
-  async (req, res) => {
-    try {
-    } catch (error) {
-      res
-        .status(500)
-        .json({ error: "Failed to create schedule, from student.js" });
-    }
-  }
-);
-
-// POST /api/student/programs/request
-// TODO: This is the fourth step. Uses BusinessLogic functions
 // POST /api/student/programs/request
 router.post(
   "/programs/request",
@@ -203,26 +194,26 @@ router.post(
   requireRole("student"),
   async (req, res) => {
     try {
-      const { programId, requestType } = req.body; // Note: programId not programID
+      const { programId, requestType } = req.body; // Id (lower case D)
+      console.log("Request received: ", { programId, requestType });
 
-      console.log("Request received:", { programId, requestType });
-
+      // If programId OR requestType do NOT exist
       if (!programId || !requestType) {
-        return res.status(400).json({
-          error: "Missing programId or requestType",
-        });
+        return res
+          .status(400)
+          .json({ error: "Missing programId or requestType" });
       }
 
-      // Find the program
+      // Finding the program
       const program = await Program.findByPk(programId);
       if (!program) {
         return res.status(404).json({ error: "Program not found" });
       }
 
-      // Create approval request (simplified for now)
+      // Create the approval request
       const studentId = req.user.id;
 
-      // For now, just return success - later integrate with your approval system
+      // For now, only returning success - approval system will be integrated later
       return res.json({
         success: true,
         message: `${requestType} request for ${program.name} submitted successfully`,
@@ -236,7 +227,43 @@ router.post(
       });
     } catch (error) {
       console.error("Error processing program request:", error);
-      res.status(500).json({ error: "Failed to process program request" });
+      res
+        .status(500)
+        .json({ error: "Failed to fetch programs, from student.js" });
+    }
+  }
+);
+
+// POST /api/student/schedule
+router.post(
+  "/schedule",
+  authenticateToken,
+  requireRole("student"),
+  async (req, res) => {
+    try {
+      const { action, courseId, semester, year } = req.body;
+      const studentId = req.user.id;
+
+      if (action === "add") {
+        const newSchedule = await Schedule.create({
+          studentId,
+          courseId,
+          semester,
+          year,
+          status: "planned",
+        });
+        res.json({ success: true, data: newSchedule });
+      } else if (action === "remove") {
+        const deleted = await Schedule.destroy({
+          where: { studentId, courseId, semester, year },
+        });
+        res.json({ success: true, message: "Course removed" });
+      } else {
+        res.status(400).json({ error: "Invalid action" });
+      }
+    } catch (error) {
+      console.error("Error updating schedule:", error);
+      res.status(500).json({ error: "Failed to update schedule" });
     }
   }
 );

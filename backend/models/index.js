@@ -7,6 +7,8 @@ const UserProgram = require("./UserProgram");
 const Schedule = require("./Schedule");
 const Approval = require("./Approval");
 const Notification = require("./Notification");
+const CoopRequest = require("./CoopRequest");
+const CoopSemester = require("./CoopSemester");
 
 // Define associations
 
@@ -65,6 +67,18 @@ Approval.belongsTo(User, { foreignKey: "facultyId", as: "faculty" });
 User.hasMany(Notification, { foreignKey: "userId", as: "notifications" });
 Notification.belongsTo(User, { foreignKey: "userId", as: "user" });
 
+// Co-op Request associations
+User.hasMany(CoopRequest, { foreignKey: "studentId", as: "coopRequests" });
+User.hasMany(CoopRequest, { foreignKey: "reviewerId", as: "reviewingCoopRequests" });
+CoopRequest.belongsTo(User, { foreignKey: "studentId", as: "student" });
+CoopRequest.belongsTo(User, { foreignKey: "reviewerId", as: "reviewer" });
+
+// Co-op Semester associations
+User.hasMany(CoopSemester, { foreignKey: "studentId", as: "coopSemesters" });
+CoopSemester.belongsTo(User, { foreignKey: "studentId", as: "student" });
+CoopRequest.hasMany(CoopSemester, { foreignKey: "coopRequestId", as: "coopSemesters" });
+CoopSemester.belongsTo(CoopRequest, { foreignKey: "coopRequestId", as: "coopRequest" });
+
 module.exports = {
   sequelize,
   User,
@@ -75,4 +89,6 @@ module.exports = {
   Schedule,
   Approval,
   Notification,
+  CoopRequest,
+  CoopSemester,
 };

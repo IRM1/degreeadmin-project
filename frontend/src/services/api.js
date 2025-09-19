@@ -356,6 +356,24 @@ class ApiService {
     }
   }
 
+  static async getCurrentUser() {
+    if (USE_MOCK_DATA) {
+      const token = localStorage.getItem("authToken");
+      if (token && token.startsWith("mock-jwt-token")) {
+        const userType = token.split("-")[3]; // Extract user type from token
+        return MOCK_DATA.users[userType] || null;
+      }
+      return null;
+    }
+
+    try {
+      const response = await apiClient.get("/auth/verify");
+      return response.data.data.user;
+    } catch (error) {
+      throw error.response?.data?.message || "Failed to get current user";
+    }
+  }
+
   // Student API methods
   static async getStudentProfile() {
     if (USE_MOCK_DATA) {
@@ -472,6 +490,65 @@ class ApiService {
       return response.data;
     } catch (error) {
       throw error.response?.data?.error || "Failed to fetch admin dashboard";
+    }
+  }
+
+  // Co-op API methods
+  static async getCoopRequests(filters = {}) {
+    if (USE_MOCK_DATA) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return {
+        requests: [],
+        pagination: { total: 0, page: 1, limit: 10, totalPages: 0 }
+      };
+    }
+
+    try {
+      const response = await apiClient.get("/coop/requests", {
+        params: filters,
+      });
+      return response.data.data;
+    } catch (error) {
+      throw error.response?.data?.error || "Failed to fetch co-op requests";
+    }
+  }
+
+  static async analyzeCoopImpact(studentId, proposedSemesters, options = {}) {
+    if (USE_MOCK_DATA) {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      return {
+        impact: { graduationDelay: 1 },
+        feasible: false,
+        riskAssessment: { level: 'medium' }
+      };
+    }
+
+    try {
+      const response = await apiClient.post("/coop/analyze-impact", {
+        studentId,
+        proposedSemesters,
+        options
+      });
+      return response.data.data;
+    } catch (error) {
+      throw error.response?.data?.error || "Failed to analyze co-op impact";
+    }
+  }
+
+  static async createCoopRequest(requestData) {
+    if (USE_MOCK_DATA) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return {
+        request: { id: 1, ...requestData, status: 'draft' },
+        impactAnalysis: { impact: { graduationDelay: 1 }, feasible: false }
+      };
+    }
+
+    try {
+      const response = await apiClient.post("/coop/requests", requestData);
+      return response.data.data;
+    } catch (error) {
+      throw error.response?.data?.error || "Failed to create co-op request";
     }
   }
 
