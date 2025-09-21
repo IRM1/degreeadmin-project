@@ -234,6 +234,100 @@ router.post(
   }
 );
 
+// POST /api/student/schedule/generate
+router.post(
+  "/schedule/generate",
+  authenticateToken,
+  requireRole("student"),
+  async (req, res) => {
+    try {
+      const studentId = req.user.id;
+      const options = req.body.options || {};
+
+      console.log(`Generating optimal schedule for student ${studentId} with options:`, options);
+
+      const optimalSchedule = await BusinessLogic.generateOptimalSchedule(studentId, options);
+
+      res.json({
+        success: true,
+        data: optimalSchedule,
+        message: "Optimal schedule generated successfully"
+      });
+    } catch (error) {
+      console.error("Error generating optimal schedule:", error);
+      res.status(500).json({
+        success: false,
+        error: error.message || "Failed to generate optimal schedule"
+      });
+    }
+  }
+);
+
+// POST /api/student/schedule/validate
+router.post(
+  "/schedule/validate",
+  authenticateToken,
+  requireRole("student"),
+  async (req, res) => {
+    try {
+      const studentId = req.user.id;
+      const { courseSchedule } = req.body;
+
+      if (!courseSchedule || !Array.isArray(courseSchedule)) {
+        return res.status(400).json({
+          success: false,
+          error: "courseSchedule array is required"
+        });
+      }
+
+      console.log(`Validating schedule for student ${studentId}`);
+
+      const validation = await BusinessLogic.validateCourseSchedule(studentId, courseSchedule);
+
+      res.json({
+        success: true,
+        data: validation,
+        message: "Schedule validation completed"
+      });
+    } catch (error) {
+      console.error("Error validating schedule:", error);
+      res.status(500).json({
+        success: false,
+        error: error.message || "Failed to validate schedule"
+      });
+    }
+  }
+);
+
+// POST /api/student/recommendations
+router.post(
+  "/recommendations",
+  authenticateToken,
+  requireRole("student"),
+  async (req, res) => {
+    try {
+      const studentId = req.user.id;
+      const options = req.body.options || {};
+
+      console.log(`Generating course recommendations for student ${studentId} with options:`, options);
+
+      const recommendations = await BusinessLogic.generateCourseRecommendations(studentId, options);
+
+      res.json({
+        success: true,
+        data: recommendations,
+        message: "Course recommendations generated successfully"
+      });
+    } catch (error) {
+      console.error("Error generating recommendations:", error);
+      res.status(500).json({
+        success: false,
+        error: error.message || "Failed to generate course recommendations"
+      });
+    }
+  }
+);
+
 // POST /api/student/schedule
 router.post(
   "/schedule",

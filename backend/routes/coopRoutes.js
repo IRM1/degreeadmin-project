@@ -6,6 +6,7 @@
 const express = require('express');
 const router = express.Router();
 const CoopLogic = require('../utils/coopLogic');
+const BusinessLogic = require('../utils/businessLogic');
 const { CoopRequest, CoopSemester, User } = require('../models');
 const { authenticateToken } = require('../middleware/auth');
 
@@ -39,8 +40,8 @@ router.post('/analyze-impact', authenticateToken, async (req, res) => {
       });
     }
 
-    // Perform timeline impact analysis
-    const impactAnalysis = await CoopLogic.analyzeCoopImpact(studentId, proposedSemesters, options);
+    // Perform timeline impact analysis using the new BusinessLogic method
+    const impactAnalysis = await BusinessLogic.analyzeCoopImpact(studentId, proposedSemesters, options);
 
     res.json({
       success: true,
@@ -134,8 +135,8 @@ router.post('/requests', authenticateToken, async (req, res) => {
       });
     }
 
-    // Perform timeline impact analysis for the request
-    const impactAnalysis = await CoopLogic.analyzeCoopImpact(studentId, requestedSemesters);
+    // Perform timeline impact analysis for the request using new BusinessLogic method
+    const impactAnalysis = await BusinessLogic.analyzeCoopImpact(studentId, requestedSemesters);
 
     // Create co-op request
     const coopRequest = await CoopRequest.create({
@@ -331,7 +332,7 @@ router.put('/requests/:id', authenticateToken, async (req, res) => {
 
     // Re-analyze impact if semesters changed
     if (updates.requestedSemesters) {
-      const impactAnalysis = await CoopLogic.analyzeCoopImpact(
+      const impactAnalysis = await BusinessLogic.analyzeCoopImpact(
         coopRequest.studentId,
         updates.requestedSemesters
       );

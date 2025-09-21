@@ -1338,6 +1338,1255 @@ class BusinessLogic {
 
     return true;
   }
+
+  /**
+   * Generate optimal course schedule for a student across multiple semesters
+   *
+   * @description Creates a comprehensive academic schedule that optimizes course sequencing
+   * based on prerequisite chains, credit load balancing, and graduation requirements.
+   * Uses topological sorting for prerequisite ordering and intelligent semester planning.
+   *
+   * @param {number} studentId - Student ID to generate schedule for
+   * @param {Object} options - Configuration options for schedule generation
+   * @param {string} [options.startSemester='fall'] - Starting semester ('fall'|'spring'|'summer')
+   * @param {number} [options.startYear] - Starting year (defaults to current year)
+   * @param {number} [options.maxCreditsPerSemester=18] - Maximum credits per semester
+   * @param {number} [options.minCreditsPerSemester=12] - Minimum credits per semester for full-time
+   * @param {boolean} [options.allowSummerCourses=false] - Include summer semesters
+   * @param {boolean} [options.includeCoop=true] - Account for co-op semesters
+   * @param {string} [options.graduationTarget] - Target graduation semester/year
+   * @param {boolean} [options.prioritizeEarlyCourses=true] - Take prerequisites as early as possible
+   *
+   * @returns {Promise<Object>} Complete schedule with timeline and analysis
+   * @returns {Object[]} returns.schedule - Semester-by-semester course plan
+   * @returns {string} returns.schedule[].semester - Semester name ('fall'|'spring'|'summer')
+   * @returns {number} returns.schedule[].year - Academic year
+   * @returns {Object[]} returns.schedule[].courses - Courses planned for semester
+   * @returns {number} returns.schedule[].totalCredits - Total credits for semester
+   * @returns {string[]} returns.schedule[].warnings - Any scheduling warnings
+   * @returns {Object} returns.graduationAnalysis - Graduation timeline analysis
+   * @returns {string} returns.graduationAnalysis.projectedGraduation - Projected graduation date
+   * @returns {number} returns.graduationAnalysis.totalSemesters - Total semesters required
+   * @returns {number} returns.graduationAnalysis.totalCredits - Total credits in schedule
+   * @returns {boolean} returns.graduationAnalysis.meetsRequirements - Whether requirements are met
+   * @returns {Object[]} returns.conflicts - Any scheduling conflicts identified
+   * @returns {string[]} returns.recommendations - Optimization recommendations
+   * @returns {Object} returns.metadata - Additional scheduling metadata
+   *
+   * @throws {Error} When student not found or invalid parameters provided
+   *
+   * @example
+   * // Basic schedule generation
+   * const schedule = await BusinessLogic.generateOptimalSchedule(1, {
+   *   startSemester: 'fall',
+   *   startYear: 2025,
+   *   maxCreditsPerSemester: 15
+   * });
+   *
+   * @example
+   * // Advanced schedule with co-op integration
+   * const schedule = await BusinessLogic.generateOptimalSchedule(1, {
+   *   allowSummerCourses: true,
+   *   includeCoop: true,
+   *   graduationTarget: 'spring-2029',
+   *   maxCreditsPerSemester: 18
+   * });
+   *
+   * @since 1.1.0
+   * @memberof BusinessLogic
+   */
+  static async generateOptimalSchedule(studentId, options = {}) {
+    try {
+      // STEP 1: Validate parameters and set defaults
+      const {
+        startSemester = 'fall',
+        startYear = new Date().getFullYear(),
+        maxCreditsPerSemester = 18,
+        minCreditsPerSemester = 12,
+        allowSummerCourses = false,
+        includeCoop = true,
+        graduationTarget = null,
+        prioritizeEarlyCourses = true
+      } = options;
+
+      // STEP 2: Get student information and current progress
+      const studentData = await this.getStudentScheduleData(studentId);
+      if (!studentData.student) {
+        throw new Error(`Student with ID ${studentId} not found`);
+      }
+
+      // STEP 3: Get all required courses for student's programs
+      const requiredCourses = await this.getAllRequiredCourses(studentId);
+
+      // STEP 4: Filter out completed courses
+      const remainingCourses = await this.filterRemainingCourses(requiredCourses, studentData.completedCourses);
+
+      // STEP 5: Build prerequisite dependency graph
+      const dependencyGraph = await this.buildPrerequisiteDependencyGraph(remainingCourses);
+
+      // STEP 6: Generate optimal course ordering using topological sort
+      const orderedCourses = await this.topologicalSortCourses(dependencyGraph, studentData.completedCourses);
+
+      // STEP 7: Distribute courses across semesters with credit balancing
+      const semesterPlan = await this.distributeCoursesBySemester(
+        orderedCourses,
+        {
+          startSemester,
+          startYear,
+          maxCreditsPerSemester,
+          minCreditsPerSemester,
+          allowSummerCourses,
+          prioritizeEarlyCourses
+        }
+      );
+
+      // STEP 8: Integrate co-op semesters if requested
+      let finalSchedule = semesterPlan;
+      if (includeCoop) {
+        finalSchedule = await this.integrateCoopSemesters(semesterPlan, studentId);
+      }
+
+      // STEP 9: Perform graduation analysis
+      const graduationAnalysis = await this.analyzeGraduationTimeline(finalSchedule, studentId);
+
+      // STEP 10: Identify conflicts and generate recommendations
+      const conflicts = await this.identifyScheduleConflicts(finalSchedule, studentId);
+      const recommendations = await this.generateScheduleRecommendations(finalSchedule, conflicts);
+
+      return {
+        schedule: finalSchedule,
+        graduationAnalysis,
+        conflicts,
+        recommendations,
+        metadata: {
+          generatedAt: new Date().toISOString(),
+          studentId,
+          options,
+          totalCoursesRemaining: remainingCourses.length,
+          estimatedCompletionDate: graduationAnalysis.projectedGraduation
+        }
+      };
+
+    } catch (error) {
+      console.error('Error generating optimal schedule:', error);
+      throw new Error(`Schedule generation failed: ${error.message}`);
+    }
+  }
+
+  /**
+   * Get comprehensive student schedule data including completed courses and programs
+   * @private
+   */
+  static async getStudentScheduleData(studentId) {
+    const student = await require("../models").User.findByPk(studentId);
+    if (!student) return { student: null };
+
+    const completedCourses = await Schedule.findAll({
+      where: { studentId, status: 'completed' },
+      include: [{
+        model: Course,
+        as: 'course',
+        attributes: ['id', 'code', 'name', 'credits', 'programId']
+      }]
+    });
+
+    const enrolledPrograms = await UserProgram.findAll({
+      where: { userId: studentId },
+      include: [{ model: Program, as: 'program' }]
+    });
+
+    return {
+      student,
+      completedCourses: completedCourses.map(sc => ({
+        id: sc.course.id,
+        code: sc.course.code,
+        name: sc.course.name,
+        credits: sc.course.credits,
+        grade: sc.grade,
+        programId: sc.course.programId
+      })),
+      enrolledPrograms: enrolledPrograms.map(ep => ep.program)
+    };
+  }
+
+  /**
+   * Get all required courses for student's enrolled programs
+   * @private
+   */
+  static async getAllRequiredCourses(studentId) {
+    const userPrograms = await UserProgram.findAll({
+      where: { userId: studentId },
+      include: [{
+        model: Program,
+        as: 'program',
+        include: [{
+          model: Course,
+          as: 'courses',
+          attributes: ['id', 'code', 'name', 'credits', 'description', 'programId', 'semesterOffered']
+        }]
+      }]
+    });
+
+    const allCourses = [];
+    for (const userProgram of userPrograms) {
+      if (userProgram.program && userProgram.program.courses) {
+        allCourses.push(...userProgram.program.courses);
+      }
+    }
+
+    // Remove duplicates (courses that appear in multiple programs)
+    const uniqueCourses = allCourses.filter((course, index, array) =>
+      array.findIndex(c => c.id === course.id) === index
+    );
+
+    return uniqueCourses;
+  }
+
+  /**
+   * Filter out completed courses from required courses list
+   * @private
+   */
+  static async filterRemainingCourses(requiredCourses, completedCourses) {
+    const completedCourseIds = new Set(completedCourses.map(cc => cc.id));
+    return requiredCourses.filter(course => !completedCourseIds.has(course.id));
+  }
+
+  /**
+   * Build prerequisite dependency graph for topological sorting
+   * @private
+   */
+  static async buildPrerequisiteDependencyGraph(courses) {
+    const graph = new Map();
+    const inDegree = new Map();
+
+    // Initialize graph
+    for (const course of courses) {
+      graph.set(course.id, []);
+      inDegree.set(course.id, 0);
+    }
+
+    // Build dependency edges
+    for (const course of courses) {
+      const prerequisites = await Prerequisite.findAll({
+        where: { courseId: course.id },
+        attributes: ['prerequisiteId']
+      });
+
+      for (const prereq of prerequisites) {
+        if (graph.has(prereq.prerequisiteId)) {
+          graph.get(prereq.prerequisiteId).push(course.id);
+          inDegree.set(course.id, inDegree.get(course.id) + 1);
+        }
+      }
+    }
+
+    return { graph, inDegree, courses: new Map(courses.map(c => [c.id, c])) };
+  }
+
+  /**
+   * Perform topological sort to determine optimal course ordering
+   * @private
+   */
+  static async topologicalSortCourses(dependencyData, completedCourses) {
+    const { graph, inDegree, courses } = dependencyData;
+    const result = [];
+    const queue = [];
+
+    // Add courses with no prerequisites to queue
+    for (const [courseId, degree] of inDegree.entries()) {
+      if (degree === 0) {
+        queue.push(courseId);
+      }
+    }
+
+    // Process courses in prerequisite order
+    while (queue.length > 0) {
+      const courseId = queue.shift();
+      const course = courses.get(courseId);
+
+      if (course) {
+        result.push(course);
+
+        // Update in-degrees for dependent courses
+        for (const dependentCourseId of graph.get(courseId)) {
+          const newDegree = inDegree.get(dependentCourseId) - 1;
+          inDegree.set(dependentCourseId, newDegree);
+
+          if (newDegree === 0) {
+            queue.push(dependentCourseId);
+          }
+        }
+      }
+    }
+
+    // Check for circular dependencies
+    if (result.length < courses.size) {
+      console.warn('Circular dependencies detected in prerequisite chain');
+      // Add remaining courses (those with circular dependencies) at the end
+      for (const [courseId, course] of courses.entries()) {
+        if (!result.find(c => c.id === courseId)) {
+          result.push(course);
+        }
+      }
+    }
+
+    return result;
+  }
+
+  /**
+   * Distribute courses across semesters with credit load balancing
+   * @private
+   */
+  static async distributeCoursesBySemester(orderedCourses, options) {
+    const {
+      startSemester,
+      startYear,
+      maxCreditsPerSemester,
+      minCreditsPerSemester,
+      allowSummerCourses,
+      prioritizeEarlyCourses
+    } = options;
+
+    const schedule = [];
+    let currentSemester = startSemester;
+    let currentYear = startYear;
+    let courseIndex = 0;
+
+    while (courseIndex < orderedCourses.length) {
+      const semesterPlan = {
+        semester: currentSemester,
+        year: currentYear,
+        courses: [],
+        totalCredits: 0,
+        warnings: []
+      };
+
+      // Add courses to current semester until credit limit reached
+      while (courseIndex < orderedCourses.length &&
+             semesterPlan.totalCredits < maxCreditsPerSemester) {
+
+        const course = orderedCourses[courseIndex];
+        const wouldExceedLimit = semesterPlan.totalCredits + course.credits > maxCreditsPerSemester;
+
+        // Check if course is offered in current semester
+        const isOffered = this.isCourseOfferedInSemester(course, currentSemester);
+
+        if (!isOffered) {
+          // Skip course for now, will be scheduled in appropriate semester
+          courseIndex++;
+          continue;
+        }
+
+        if (wouldExceedLimit) {
+          // Try to fit smaller courses first
+          let foundSmallerCourse = false;
+          for (let i = courseIndex + 1; i < orderedCourses.length; i++) {
+            const laterCourse = orderedCourses[i];
+            if (semesterPlan.totalCredits + laterCourse.credits <= maxCreditsPerSemester &&
+                this.isCourseOfferedInSemester(laterCourse, currentSemester)) {
+
+              // Move smaller course to current position
+              orderedCourses.splice(i, 1);
+              orderedCourses.splice(courseIndex, 0, laterCourse);
+              foundSmallerCourse = true;
+              break;
+            }
+          }
+
+          if (!foundSmallerCourse) {
+            break; // Move to next semester
+          }
+        }
+
+        // Add course to semester
+        semesterPlan.courses.push({
+          id: course.id,
+          code: course.code,
+          name: course.name,
+          credits: course.credits,
+          programId: course.programId
+        });
+        semesterPlan.totalCredits += course.credits;
+        courseIndex++;
+      }
+
+      // Add warnings for unusual credit loads
+      if (semesterPlan.totalCredits < minCreditsPerSemester && semesterPlan.courses.length > 0) {
+        semesterPlan.warnings.push(`Low credit load (${semesterPlan.totalCredits} credits)`);
+      }
+      if (semesterPlan.totalCredits > maxCreditsPerSemester) {
+        semesterPlan.warnings.push(`Credit overload (${semesterPlan.totalCredits} credits)`);
+      }
+
+      // Only add semester if it has courses
+      if (semesterPlan.courses.length > 0) {
+        schedule.push(semesterPlan);
+      }
+
+      // Advance to next semester
+      const nextSemester = this.getNextSemester(currentSemester, allowSummerCourses);
+      currentSemester = nextSemester.semester;
+      currentYear = nextSemester.year === currentYear ? currentYear : nextSemester.year;
+    }
+
+    return schedule;
+  }
+
+  /**
+   * Check if a course is offered in a specific semester
+   * @private
+   */
+  static isCourseOfferedInSemester(course, semester) {
+    if (!course.semesterOffered || !Array.isArray(course.semesterOffered)) {
+      return true; // Assume available if not specified
+    }
+
+    const normalizedSemester = semester.toLowerCase();
+    return course.semesterOffered.some(offered =>
+      offered.toLowerCase() === normalizedSemester
+    );
+  }
+
+  /**
+   * Get the next semester in sequence
+   * @private
+   */
+  static getNextSemester(currentSemester, allowSummer = false) {
+    const currentYear = new Date().getFullYear();
+
+    switch (currentSemester.toLowerCase()) {
+      case 'fall':
+        return { semester: 'spring', year: currentYear + 1 };
+      case 'spring':
+        if (allowSummer) {
+          return { semester: 'summer', year: currentYear };
+        } else {
+          return { semester: 'fall', year: currentYear };
+        }
+      case 'summer':
+        return { semester: 'fall', year: currentYear };
+      default:
+        return { semester: 'fall', year: currentYear };
+    }
+  }
+
+  /**
+   * Integrate co-op semesters into the academic schedule
+   * @private
+   */
+  static async integrateCoopSemesters(schedule, studentId) {
+    // For now, return schedule as-is
+    // This would be expanded to work with the CoopLogic integration
+    return schedule;
+  }
+
+  /**
+   * Analyze graduation timeline and requirements
+   * @private
+   */
+  static async analyzeGraduationTimeline(schedule, studentId) {
+    const totalCredits = schedule.reduce((sum, semester) => sum + semester.totalCredits, 0);
+    const totalSemesters = schedule.length;
+
+    let projectedGraduation = 'Unknown';
+    if (schedule.length > 0) {
+      const lastSemester = schedule[schedule.length - 1];
+      projectedGraduation = `${lastSemester.semester} ${lastSemester.year}`;
+    }
+
+    // Get degree requirements
+    const userPrograms = await UserProgram.findAll({
+      where: { userId: studentId },
+      include: [{ model: Program, as: 'program' }]
+    });
+
+    const totalRequiredCredits = userPrograms.reduce((sum, up) =>
+      sum + (up.program?.totalCredits || 0), 0
+    );
+
+    return {
+      projectedGraduation,
+      totalSemesters,
+      totalCredits,
+      totalRequiredCredits,
+      meetsRequirements: totalCredits >= totalRequiredCredits,
+      creditDeficit: Math.max(0, totalRequiredCredits - totalCredits),
+      estimatedOvertime: totalSemesters > 8 ? totalSemesters - 8 : 0
+    };
+  }
+
+  /**
+   * Identify potential scheduling conflicts
+   * @private
+   */
+  static async identifyScheduleConflicts(schedule, studentId) {
+    const conflicts = [];
+
+    for (const semesterPlan of schedule) {
+      // Check for credit overloads
+      if (semesterPlan.totalCredits > 18) {
+        conflicts.push({
+          type: 'credit_overload',
+          semester: `${semesterPlan.semester} ${semesterPlan.year}`,
+          details: `${semesterPlan.totalCredits} credits exceeds recommended maximum of 18`,
+          severity: 'warning'
+        });
+      }
+
+      // Check for prerequisite issues (courses taken without prerequisites)
+      for (const course of semesterPlan.courses) {
+        const prereqValidation = await this.validatePrerequisites(
+          course.code,
+          this.getCompletedCoursesBeforeSemester(schedule, semesterPlan)
+        );
+
+        if (!prereqValidation.isValid) {
+          conflicts.push({
+            type: 'prerequisite',
+            course: course.code,
+            semester: `${semesterPlan.semester} ${semesterPlan.year}`,
+            details: prereqValidation.message,
+            severity: 'error'
+          });
+        }
+      }
+    }
+
+    return conflicts;
+  }
+
+  /**
+   * Get completed courses before a specific semester in the schedule
+   * @private
+   */
+  static getCompletedCoursesBeforeSemester(schedule, targetSemester) {
+    const completedCourses = [];
+
+    for (const semesterPlan of schedule) {
+      if (semesterPlan.semester === targetSemester.semester &&
+          semesterPlan.year === targetSemester.year) {
+        break;
+      }
+
+      for (const course of semesterPlan.courses) {
+        completedCourses.push({
+          code: course.code,
+          grade: 'A' // Assume successful completion for planning purposes
+        });
+      }
+    }
+
+    return completedCourses;
+  }
+
+  /**
+   * Generate optimization recommendations for the schedule
+   * @private
+   */
+  static async generateScheduleRecommendations(schedule, conflicts) {
+    const recommendations = [];
+
+    // Credit load balancing recommendations
+    const creditCounts = schedule.map(s => s.totalCredits);
+    const avgCredits = creditCounts.reduce((sum, c) => sum + c, 0) / creditCounts.length;
+    const variance = creditCounts.reduce((sum, c) => sum + Math.pow(c - avgCredits, 2), 0) / creditCounts.length;
+
+    if (variance > 25) { // High variance in credit distribution
+      recommendations.push({
+        type: 'credit_balancing',
+        priority: 'medium',
+        message: 'Consider redistributing courses for more balanced semester credit loads',
+        details: `Current average: ${avgCredits.toFixed(1)} credits with high variance`
+      });
+    }
+
+    // Summer course recommendations
+    const hasLightSemesters = creditCounts.some(c => c < 12);
+    if (hasLightSemesters) {
+      recommendations.push({
+        type: 'summer_courses',
+        priority: 'low',
+        message: 'Consider adding summer courses to balance lighter semesters',
+        details: 'Some semesters have low credit loads that could be supplemented'
+      });
+    }
+
+    // Conflict-based recommendations
+    const errorConflicts = conflicts.filter(c => c.severity === 'error');
+    if (errorConflicts.length > 0) {
+      recommendations.push({
+        type: 'prerequisite_reordering',
+        priority: 'high',
+        message: 'Schedule requires prerequisite reordering to resolve conflicts',
+        details: `${errorConflicts.length} prerequisite conflicts identified`
+      });
+    }
+
+    return recommendations;
+  }
+
+  /**
+   * Get course by course code
+   *
+   * @description Retrieves a course from the database by its course code.
+   * This is a utility method used throughout the system for course lookups.
+   *
+   * @param {string} courseCode - The course code to look up (e.g., 'CS1180')
+   * @returns {Promise<Object|null>} Course object or null if not found
+   * @returns {number} returns.id - Course database ID
+   * @returns {string} returns.code - Course code
+   * @returns {string} returns.name - Course name
+   * @returns {number} returns.credits - Credit hours
+   * @returns {string} returns.description - Course description
+   * @returns {number} returns.programId - Associated program ID
+   * @returns {string[]} returns.semesterOffered - Semesters when course is offered
+   *
+   * @throws {Error} When database query fails
+   *
+   * @example
+   * const course = await BusinessLogic.getCourseByCode('CS1180');
+   * if (course) {
+   *   console.log(`Found course: ${course.name} (${course.credits} credits)`);
+   * }
+   *
+   * @since 1.1.0
+   * @memberof BusinessLogic
+   */
+  static async getCourseByCode(courseCode) {
+    try {
+      const course = await Course.findOne({
+        where: { code: courseCode },
+        attributes: ['id', 'code', 'name', 'credits', 'description', 'programId', 'semesterOffered']
+      });
+
+      return course;
+    } catch (error) {
+      console.error('Error getting course by code:', error);
+      throw new Error(`Failed to retrieve course ${courseCode}: ${error.message}`);
+    }
+  }
+
+  /**
+   * Validate a complete course schedule for conflicts and requirements
+   *
+   * @description Validates an entire course schedule against prerequisites, credit limits,
+   * semester offerings, and other academic constraints. Used for comprehensive schedule
+   * validation before finalization.
+   *
+   * @param {number} studentId - Student ID to validate schedule for
+   * @param {Object[]} courseSchedule - Array of courses with semester assignments
+   * @param {number} courseSchedule[].courseId - Course ID
+   * @param {string} courseSchedule[].semester - Semester ('fall'|'spring'|'summer')
+   * @param {number} courseSchedule[].year - Academic year
+   * @param {string} [courseSchedule[].status='planned'] - Course status
+   *
+   * @returns {Promise<Object>} Validation result with conflicts and recommendations
+   * @returns {boolean} returns.hasConflicts - Whether any conflicts were found
+   * @returns {Object[]} returns.conflicts - Array of identified conflicts
+   * @returns {string} returns.conflicts[].type - Conflict type ('prerequisite'|'credit_overload'|'semester_offering')
+   * @returns {string} returns.conflicts[].course - Course code involved in conflict
+   * @returns {string} returns.conflicts[].semester - Affected semester
+   * @returns {string} returns.conflicts[].description - Human-readable conflict description
+   * @returns {string} returns.conflicts[].severity - Severity level ('error'|'warning')
+   * @returns {Object} returns.summary - Schedule validation summary
+   * @returns {number} returns.summary.totalCourses - Total courses in schedule
+   * @returns {number} returns.summary.totalCredits - Total credits in schedule
+   * @returns {number} returns.summary.conflictCount - Number of conflicts found
+   * @returns {string[]} returns.recommendations - Suggestions for resolving conflicts
+   *
+   * @throws {Error} When validation fails due to system issues
+   *
+   * @example
+   * const validation = await BusinessLogic.validateCourseSchedule(1, [
+   *   { courseId: 1, semester: 'fall', year: 2025 },
+   *   { courseId: 2, semester: 'spring', year: 2026 }
+   * ]);
+   *
+   * @since 1.1.0
+   * @memberof BusinessLogic
+   */
+  static async validateCourseSchedule(studentId, courseSchedule) {
+    try {
+      const conflicts = [];
+      const semesterCreditCounts = new Map();
+
+      // Group courses by semester for credit counting
+      for (const scheduledCourse of courseSchedule) {
+        const semesterKey = `${scheduledCourse.semester}-${scheduledCourse.year}`;
+        if (!semesterCreditCounts.has(semesterKey)) {
+          semesterCreditCounts.set(semesterKey, { courses: [], totalCredits: 0 });
+        }
+
+        // Get course details
+        const course = await Course.findByPk(scheduledCourse.courseId);
+        if (course) {
+          const semesterData = semesterCreditCounts.get(semesterKey);
+          semesterData.courses.push({ ...scheduledCourse, course });
+          semesterData.totalCredits += course.credits;
+        } else {
+          conflicts.push({
+            type: 'invalid_course',
+            course: `Course ID ${scheduledCourse.courseId}`,
+            semester: `${scheduledCourse.semester} ${scheduledCourse.year}`,
+            description: 'Course not found in database',
+            severity: 'error'
+          });
+        }
+      }
+
+      // Check credit overloads
+      for (const [semesterKey, semesterData] of semesterCreditCounts.entries()) {
+        if (semesterData.totalCredits > 18) {
+          conflicts.push({
+            type: 'credit_overload',
+            course: 'Multiple courses',
+            semester: semesterKey.replace('-', ' '),
+            description: `${semesterData.totalCredits} credits exceeds recommended maximum of 18`,
+            severity: 'warning'
+          });
+        }
+      }
+
+      // Check semester offerings
+      for (const scheduledCourse of courseSchedule) {
+        const course = await Course.findByPk(scheduledCourse.courseId);
+        if (course && !this.isCourseOfferedInSemester(course, scheduledCourse.semester)) {
+          conflicts.push({
+            type: 'semester_offering',
+            course: course.code,
+            semester: `${scheduledCourse.semester} ${scheduledCourse.year}`,
+            description: `${course.code} is not typically offered in ${scheduledCourse.semester}`,
+            severity: 'warning'
+          });
+        }
+      }
+
+      // Check prerequisites
+      const sortedSchedule = courseSchedule.sort((a, b) => {
+        if (a.year !== b.year) return a.year - b.year;
+        const semesterOrder = { fall: 1, spring: 2, summer: 3 };
+        return semesterOrder[a.semester] - semesterOrder[b.semester];
+      });
+
+      const completedCourses = [];
+      for (const scheduledCourse of sortedSchedule) {
+        const course = await Course.findByPk(scheduledCourse.courseId);
+        if (course) {
+          // Validate prerequisites against previously scheduled courses
+          const prereqValidation = await this.validatePrerequisites(course.code, completedCourses);
+
+          if (!prereqValidation.isValid) {
+            conflicts.push({
+              type: 'prerequisite',
+              course: course.code,
+              semester: `${scheduledCourse.semester} ${scheduledCourse.year}`,
+              description: prereqValidation.message,
+              severity: 'error'
+            });
+          }
+
+          // Add to completed courses for subsequent prerequisite checks
+          completedCourses.push({
+            code: course.code,
+            grade: 'A' // Assume successful completion for planning
+          });
+        }
+      }
+
+      // Generate recommendations
+      const recommendations = [];
+      const errorConflicts = conflicts.filter(c => c.severity === 'error');
+      const warningConflicts = conflicts.filter(c => c.severity === 'warning');
+
+      if (errorConflicts.length > 0) {
+        recommendations.push('Resolve prerequisite conflicts before finalizing schedule');
+      }
+      if (warningConflicts.length > 0) {
+        recommendations.push('Review credit loads and semester offerings for optimal planning');
+      }
+
+      const totalCourses = courseSchedule.length;
+      const totalCredits = Array.from(semesterCreditCounts.values())
+        .reduce((sum, semester) => sum + semester.totalCredits, 0);
+
+      return {
+        hasConflicts: conflicts.length > 0,
+        conflicts,
+        summary: {
+          totalCourses,
+          totalCredits,
+          conflictCount: conflicts.length,
+          errorCount: errorConflicts.length,
+          warningCount: warningConflicts.length
+        },
+        recommendations
+      };
+
+    } catch (error) {
+      console.error('Error validating course schedule:', error);
+      throw new Error(`Schedule validation failed: ${error.message}`);
+    }
+  }
+
+  /**
+   * Generate course recommendations for a student
+   *
+   * @description Provides intelligent course recommendations based on student's current
+   * progress, prerequisite completion, and degree requirements. Uses academic data
+   * to suggest optimal next courses.
+   *
+   * @param {number} studentId - Student ID to generate recommendations for
+   * @param {Object} options - Recommendation options
+   * @param {string} [options.semester='fall'] - Target semester for recommendations
+   * @param {number} [options.year] - Target year (defaults to current year)
+   * @param {number} [options.maxRecommendations=10] - Maximum number of recommendations
+   * @param {boolean} [options.considerCareerPath=false] - Include career-focused recommendations
+   * @param {string[]} [options.excludeCourses=[]] - Course codes to exclude from recommendations
+   *
+   * @returns {Promise<Object[]>} Array of course recommendations
+   * @returns {Object} returns[].course - Recommended course information
+   * @returns {string} returns[].course.code - Course code
+   * @returns {string} returns[].course.name - Course name
+   * @returns {number} returns[].course.credits - Credit hours
+   * @returns {string} returns[].reason - Reason for recommendation
+   * @returns {number} returns[].relevanceScore - Relevance score (0.0 to 1.0)
+   * @returns {string} returns[].prerequisites - Prerequisite status
+   * @returns {string[]} returns[].benefits - Benefits of taking this course
+   *
+   * @throws {Error} When student not found or recommendation generation fails
+   *
+   * @example
+   * const recommendations = await BusinessLogic.generateCourseRecommendations(1, {
+   *   semester: 'spring',
+   *   year: 2025,
+   *   maxRecommendations: 5
+   * });
+   *
+   * @since 1.1.0
+   * @memberof BusinessLogic
+   */
+  static async generateCourseRecommendations(studentId, options = {}) {
+    try {
+      const {
+        semester = 'fall',
+        year = new Date().getFullYear(),
+        maxRecommendations = 10,
+        considerCareerPath = false,
+        excludeCourses = []
+      } = options;
+
+      // Get student data
+      const studentData = await this.getStudentScheduleData(studentId);
+      if (!studentData.student) {
+        throw new Error(`Student with ID ${studentId} not found`);
+      }
+
+      // Get all required courses
+      const requiredCourses = await this.getAllRequiredCourses(studentId);
+
+      // Filter remaining courses
+      const remainingCourses = await this.filterRemainingCourses(requiredCourses, studentData.completedCourses);
+
+      // Exclude specified courses
+      const availableCourses = remainingCourses.filter(course =>
+        !excludeCourses.includes(course.code)
+      );
+
+      const recommendations = [];
+
+      for (const course of availableCourses) {
+        // Check prerequisites
+        const completedCourseCodes = studentData.completedCourses.map(cc => ({
+          code: cc.code,
+          grade: cc.grade || 'A'
+        }));
+
+        const prereqValidation = await this.validatePrerequisites(course.code, completedCourseCodes);
+
+        if (prereqValidation.isValid) {
+          // Check if offered in target semester
+          const isOffered = this.isCourseOfferedInSemester(course, semester);
+
+          let relevanceScore = 0.5; // Base score
+          let reason = 'Available for enrollment';
+          const benefits = [];
+
+          // Increase score for courses offered in target semester
+          if (isOffered) {
+            relevanceScore += 0.3;
+            benefits.push(`Offered in ${semester} semester`);
+          }
+
+          // Increase score for prerequisite courses (courses that unlock others)
+          const dependentCourses = await Prerequisite.findAll({
+            where: { prerequisiteId: course.id }
+          });
+
+          if (dependentCourses.length > 0) {
+            relevanceScore += 0.2;
+            benefits.push(`Unlocks ${dependentCourses.length} additional courses`);
+            reason = `Prerequisite for ${dependentCourses.length} courses`;
+          }
+
+          // Career path considerations (simplified)
+          if (considerCareerPath) {
+            if (course.code.startsWith('CS3') || course.code.startsWith('CS4')) {
+              relevanceScore += 0.1;
+              benefits.push('Advanced course for career preparation');
+            }
+          }
+
+          recommendations.push({
+            course: {
+              id: course.id,
+              code: course.code,
+              name: course.name,
+              credits: course.credits,
+              description: course.description
+            },
+            reason,
+            relevanceScore: Math.min(relevanceScore, 1.0),
+            prerequisites: 'Met',
+            benefits,
+            semesterOffered: course.semesterOffered || ['fall', 'spring']
+          });
+        } else {
+          // Course not ready yet, but show why
+          recommendations.push({
+            course: {
+              id: course.id,
+              code: course.code,
+              name: course.name,
+              credits: course.credits,
+              description: course.description
+            },
+            reason: 'Prerequisites not met',
+            relevanceScore: 0.1,
+            prerequisites: `Missing: ${prereqValidation.missingPrerequisites.map(p => p.courseCode).join(', ')}`,
+            benefits: ['Future course option'],
+            semesterOffered: course.semesterOffered || ['fall', 'spring']
+          });
+        }
+      }
+
+      // Sort by relevance score and limit results
+      const sortedRecommendations = recommendations
+        .sort((a, b) => b.relevanceScore - a.relevanceScore)
+        .slice(0, maxRecommendations);
+
+      return sortedRecommendations;
+
+    } catch (error) {
+      console.error('Error generating course recommendations:', error);
+      throw new Error(`Course recommendation generation failed: ${error.message}`);
+    }
+  }
+
+  /**
+   * Analyze the impact of co-op semesters on graduation timeline
+   *
+   * @description Evaluates how proposed co-op semesters affect a student's academic
+   * schedule and graduation timeline. Provides detailed analysis of delays, prerequisite
+   * disruptions, and alternative recommendations.
+   *
+   * @param {number} studentId - Student ID to analyze co-op impact for
+   * @param {Object[]} coopSemesters - Array of proposed co-op semesters
+   * @param {string} coopSemesters[].semester - Semester for co-op ('fall'|'spring'|'summer')
+   * @param {number} coopSemesters[].year - Year for co-op semester
+   * @param {string} [coopSemesters[].duration='full'] - Co-op duration ('full'|'part-time')
+   *
+   * @returns {Promise<Object>} Detailed co-op impact analysis
+   * @returns {Object} returns.impact - Timeline impact analysis
+   * @returns {string} returns.impact.originalGraduation - Original projected graduation
+   * @returns {string} returns.impact.newGraduation - New projected graduation with co-op
+   * @returns {number} returns.impact.graduationDelay - Delay in semesters
+   * @returns {Object} returns.comparison - Before/after comparison
+   * @returns {Object} returns.comparison.withoutCoop - Schedule without co-op
+   * @returns {Object} returns.comparison.withCoop - Schedule with co-op integrated
+   * @returns {boolean} returns.feasible - Whether co-op plan is feasible
+   * @returns {Object[]} returns.conflicts - Any conflicts created by co-op timing
+   * @returns {string[]} returns.recommendations - Recommendations for optimization
+   *
+   * @throws {Error} When student not found or analysis fails
+   *
+   * @example
+   * const impact = await BusinessLogic.analyzeCoopImpact(1, [
+   *   { semester: 'fall', year: 2026, duration: 'full' }
+   * ]);
+   *
+   * @since 1.1.0
+   * @memberof BusinessLogic
+   */
+  static async analyzeCoopImpact(studentId, coopSemesters) {
+    try {
+      if (!coopSemesters || coopSemesters.length === 0) {
+        throw new Error('At least one co-op semester is required');
+      }
+
+      // Generate original schedule without co-op
+      const originalSchedule = await this.generateOptimalSchedule(studentId, {
+        includeCoop: false,
+        startSemester: 'fall',
+        startYear: new Date().getFullYear()
+      });
+
+      // Calculate schedule with co-op integration
+      const coopIntegratedSchedule = await this.integrateCoopIntoSchedule(
+        originalSchedule.schedule,
+        coopSemesters,
+        studentId
+      );
+
+      // Analyze the differences
+      const impact = this.calculateGraduationImpact(originalSchedule, coopIntegratedSchedule);
+      const conflicts = await this.identifyCoopConflicts(coopIntegratedSchedule, coopSemesters, studentId);
+      const recommendations = this.generateCoopRecommendations(impact, conflicts, coopSemesters);
+
+      return {
+        impact: {
+          originalGraduation: originalSchedule.graduationAnalysis.projectedGraduation,
+          newGraduation: impact.newGraduation,
+          graduationDelay: impact.semesterDelay,
+          additionalSemesters: impact.additionalSemesters
+        },
+        comparison: {
+          withoutCoop: {
+            semesters: originalSchedule.schedule.length,
+            totalCredits: originalSchedule.graduationAnalysis.totalCredits,
+            graduation: originalSchedule.graduationAnalysis.projectedGraduation
+          },
+          withCoop: {
+            semesters: coopIntegratedSchedule.length,
+            totalCredits: coopIntegratedSchedule.reduce((sum, sem) => sum + sem.totalCredits, 0),
+            graduation: impact.newGraduation
+          }
+        },
+        feasible: impact.semesterDelay <= 2, // Assume feasible if delay is 2 semesters or less
+        conflicts,
+        recommendations,
+        coopSemesters: coopSemesters.length
+      };
+
+    } catch (error) {
+      console.error('Error analyzing co-op impact:', error);
+      throw new Error(`Co-op impact analysis failed: ${error.message}`);
+    }
+  }
+
+  /**
+   * Integrate co-op semesters into an existing academic schedule
+   * @private
+   */
+  static async integrateCoopIntoSchedule(originalSchedule, coopSemesters, studentId) {
+    const integratedSchedule = [...originalSchedule];
+
+    // Sort co-op semesters chronologically
+    const sortedCoopSemesters = coopSemesters.sort((a, b) => {
+      if (a.year !== b.year) return a.year - b.year;
+      const semesterOrder = { fall: 1, spring: 2, summer: 3 };
+      return semesterOrder[a.semester] - semesterOrder[b.semester];
+    });
+
+    // Insert co-op semesters and adjust subsequent academic semesters
+    for (const coopSemester of sortedCoopSemesters) {
+      const coopIndex = this.findInsertionPoint(integratedSchedule, coopSemester);
+
+      // Insert co-op semester
+      integratedSchedule.splice(coopIndex, 0, {
+        semester: coopSemester.semester,
+        year: coopSemester.year,
+        courses: [],
+        totalCredits: 0,
+        isCoop: true,
+        duration: coopSemester.duration || 'full',
+        warnings: []
+      });
+
+      // Shift subsequent semesters
+      this.adjustSemesterTimeline(integratedSchedule, coopIndex + 1);
+    }
+
+    return integratedSchedule;
+  }
+
+  /**
+   * Find the correct insertion point for a co-op semester
+   * @private
+   */
+  static findInsertionPoint(schedule, coopSemester) {
+    const semesterOrder = { fall: 1, spring: 2, summer: 3 };
+
+    for (let i = 0; i < schedule.length; i++) {
+      const current = schedule[i];
+
+      if (current.year > coopSemester.year) {
+        return i;
+      }
+
+      if (current.year === coopSemester.year &&
+          semesterOrder[current.semester] > semesterOrder[coopSemester.semester]) {
+        return i;
+      }
+    }
+
+    return schedule.length; // Insert at end if no suitable position found
+  }
+
+  /**
+   * Adjust semester timeline after co-op insertion
+   * @private
+   */
+  static adjustSemesterTimeline(schedule, startIndex) {
+    for (let i = startIndex; i < schedule.length; i++) {
+      if (!schedule[i].isCoop) {
+        // Push academic semesters forward by one semester
+        const nextSemester = this.getNextSemester(schedule[i].semester, true);
+        schedule[i].semester = nextSemester.semester;
+        schedule[i].year = schedule[i].year + (nextSemester.year > new Date().getFullYear() ? 1 : 0);
+      }
+    }
+  }
+
+  /**
+   * Calculate graduation timeline impact
+   * @private
+   */
+  static calculateGraduationImpact(originalSchedule, coopIntegratedSchedule) {
+    const originalSemesters = originalSchedule.schedule.length;
+    const newSemesters = coopIntegratedSchedule.filter(sem => !sem.isCoop).length;
+    const coopCount = coopIntegratedSchedule.filter(sem => sem.isCoop).length;
+
+    const semesterDelay = coopCount; // Each co-op semester typically delays graduation by one semester
+    const additionalSemesters = Math.max(0, newSemesters - originalSemesters);
+
+    let newGraduation = 'Unknown';
+    const academicSemesters = coopIntegratedSchedule.filter(sem => !sem.isCoop);
+    if (academicSemesters.length > 0) {
+      const lastAcademicSemester = academicSemesters[academicSemesters.length - 1];
+      newGraduation = `${lastAcademicSemester.semester} ${lastAcademicSemester.year}`;
+    }
+
+    return {
+      semesterDelay,
+      additionalSemesters,
+      newGraduation,
+      originalSemesters,
+      newTotalSemesters: coopIntegratedSchedule.length
+    };
+  }
+
+  /**
+   * Identify conflicts created by co-op timing
+   * @private
+   */
+  static async identifyCoopConflicts(integratedSchedule, coopSemesters, studentId) {
+    const conflicts = [];
+
+    for (const coopSem of coopSemesters) {
+      // Check for prerequisite chain disruptions
+      const affectedCourses = await this.findCoursesAffectedByCoopTiming(integratedSchedule, coopSem);
+
+      if (affectedCourses.length > 0) {
+        conflicts.push({
+          type: 'prerequisite_disruption',
+          coopSemester: `${coopSem.semester} ${coopSem.year}`,
+          affectedCourses: affectedCourses.map(c => c.code),
+          severity: 'warning',
+          description: `Co-op timing may disrupt prerequisite sequences for ${affectedCourses.length} courses`
+        });
+      }
+
+      // Check for graduation timeline extension
+      const semesterDelay = this.calculateGraduationImpact({ schedule: [] }, integratedSchedule).semesterDelay;
+      if (semesterDelay > 1) {
+        conflicts.push({
+          type: 'graduation_delay',
+          coopSemester: `${coopSem.semester} ${coopSem.year}`,
+          delay: semesterDelay,
+          severity: semesterDelay > 2 ? 'error' : 'warning',
+          description: `Co-op extends graduation by ${semesterDelay} semester(s)`
+        });
+      }
+    }
+
+    return conflicts;
+  }
+
+  /**
+   * Find courses affected by co-op timing
+   * @private
+   */
+  static async findCoursesAffectedByCoopTiming(schedule, coopSemester) {
+    const affectedCourses = [];
+
+    // Look for courses scheduled immediately after co-op that might be affected
+    const coopIndex = schedule.findIndex(sem =>
+      sem.semester === coopSemester.semester &&
+      sem.year === coopSemester.year &&
+      sem.isCoop
+    );
+
+    if (coopIndex >= 0 && coopIndex < schedule.length - 1) {
+      const nextSemester = schedule[coopIndex + 1];
+      if (nextSemester && nextSemester.courses) {
+        affectedCourses.push(...nextSemester.courses);
+      }
+    }
+
+    return affectedCourses;
+  }
+
+  /**
+   * Generate co-op optimization recommendations
+   * @private
+   */
+  static generateCoopRecommendations(impact, conflicts, coopSemesters) {
+    const recommendations = [];
+
+    // Graduation delay recommendations
+    if (impact.semesterDelay > 1) {
+      recommendations.push({
+        type: 'timeline_optimization',
+        priority: 'medium',
+        message: `Consider summer courses to reduce ${impact.semesterDelay}-semester graduation delay`,
+        details: 'Taking summer courses can help offset co-op timeline impact'
+      });
+    }
+
+    // Conflict-based recommendations
+    const errorConflicts = conflicts.filter(c => c.severity === 'error');
+    if (errorConflicts.length > 0) {
+      recommendations.push({
+        type: 'conflict_resolution',
+        priority: 'high',
+        message: 'Critical conflicts detected with co-op timing',
+        details: `${errorConflicts.length} critical issues require schedule adjustments`
+      });
+    }
+
+    // Multiple co-op recommendations
+    if (coopSemesters.length > 1) {
+      recommendations.push({
+        type: 'multiple_coop_planning',
+        priority: 'medium',
+        message: 'Consider spreading co-op semesters to minimize impact',
+        details: 'Multiple co-op terms work best when separated by academic semesters'
+      });
+    }
+
+    // Alternative timing recommendations
+    const fallCoops = coopSemesters.filter(c => c.semester === 'fall').length;
+    if (fallCoops > 0) {
+      recommendations.push({
+        type: 'seasonal_optimization',
+        priority: 'low',
+        message: 'Spring/summer co-ops may have less academic impact',
+        details: 'Fall co-ops can disrupt the typical academic year flow'
+      });
+    }
+
+    return recommendations;
+  }
 }
 
 module.exports = BusinessLogic;
