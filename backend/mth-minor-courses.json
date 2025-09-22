@@ -1,0 +1,100 @@
+{
+  "program": {
+    "name": "Mathematics",
+    "code": "MTH",
+    "type": "minor",
+    "department": "Mathematics and Statistics",
+    "totalCredits": 18,
+    "description": "Mathematics minor program"
+  },
+  "courses": [
+    {
+      "code": "MTH2300",
+      "name": "Calculus I",
+      "credits": 4,
+      "description": "Covers limits, derivatives, applications of the derivative, and the definite integral.",
+      "prerequisites": [
+        "MTH1350-B",
+        "MTH0300-P",
+        "MATH_PLACEMENT_50"
+      ],
+      "offering": [
+        "Fall",
+        "Spring",
+        "Summer"
+      ]
+    },
+    {
+      "code": "MTH2310",
+      "name": "Calculus II",
+      "credits": 4,
+      "description": "Integration techniques, applications of integrals, infinite sequences and series, and Taylor and Maclaurin Series.",
+      "prerequisites": [
+        "MTH2300-D"
+      ],
+      "offering": []
+    },
+    {
+      "code": "MTH2530",
+      "name": "Elementary Linear Algebra",
+      "credits": 3,
+      "description": "Covers matrices, linear systems of equations, determinants, vector spaces, and eigenvalues.",
+      "prerequisites": [
+        "MTH2300-D"
+      ],
+      "offering": []
+    },
+    {
+      "code": "MTH2320",
+      "name": "Calculus III",
+      "credits": 4,
+      "description": "Vector functions, partial derivatives, multiple integrals, and vector fields.",
+      "prerequisites": [
+        "MTH2310-D"
+      ],
+      "offering": []
+    },
+    {
+      "code": "MTH2330",
+      "name": "Differential Equations",
+      "credits": 3,
+      "description": "Elementary first-order equations, linear equations, and Laplace transforms.",
+      "prerequisites": [
+        "MTH2310-D"
+      ],
+      "offering": []
+    },
+    {
+      "code": "MTH2350",
+      "name": "Differential Equations with Matrix Algebra",
+      "credits": 4,
+      "description": "Introduction to differential equations combined with matrix theory.",
+      "prerequisites": [
+        "MTH2310-D"
+      ],
+      "offering": []
+    },
+    {
+      "code": "MTH2570",
+      "name": "Discrete Mathematics for Computing",
+      "credits": 4,
+      "description": "Discrete mathematics with an emphasis on mathematical induction and algorithm analysis.",
+      "prerequisites": [
+        "MTH1280-D",
+        "MATH_PLACEMENT_40"
+      ],
+      "offering": []
+    },
+    {
+      "code": "MTH2800",
+      "name": "Writing Mathematical Proofs",
+      "credits": 3,
+      "description": "Introduction to logic and techniques used in mathematical proofs.",
+      "prerequisites": [
+        "MTH2310-D",
+        "MTH2300-C"
+      ],
+      "offering": []
+    }
+  ]
+}

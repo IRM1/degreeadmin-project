@@ -1,0 +1,167 @@
+{
+  "program": {
+    "name": "Computer Science",
+    "code": "BSCS",
+    "type": "major",
+    "department": "Computer Science and Engineering",
+    "totalCredits": 120,
+    "description": "Bachelor of Science in Computer Science program"
+  },
+  "courses": [
+    {
+      "code": "CS1180",
+      "name": "Computer Science I (IW)",
+      "credits": 4,
+      "description": "Introduction to object-oriented\n        programming, variables, data types, control flow, arrays, and\n        methods. ",
+      "prerequisites": [
+        "MTH1280-D",
+        "MTH1350-D",
+        "MTH2300-D",
+        "MATH_PLACEMENT_40"
+      ],
+      "offering": [
+        "Fall",
+        "Spring",
+        "Summer\n\n-"
+      ]
+    },
+    {
+      "code": "CS1180L",
+      "name": "Computer Science I Laboratory",
+      "credits": 0,
+      "description": "Required laboratory for CS 1180. ",
+      "prerequisites": [],
+      "offering": []
+    },
+    {
+      "code": "CS1181",
+      "name": "Computer Science II (IW)",
+      "credits": 4,
+      "description": "Advanced programming concepts and data\n        structures. ",
+      "prerequisites": [
+        "CS1180-C",
+        "MTH1280-D"
+      ],
+      "offering": []
+    },
+    {
+      "code": "CS1181L",
+      "name": "Computer Science II Laboratory",
+      "credits": 0,
+      "description": "Required laboratory for CS 1181. ",
+      "prerequisites": [],
+      "offering": []
+    },
+    {
+      "code": "CS2200",
+      "name": "Discrete Structures and Their Algorithms",
+      "credits": 4,
+      "description": "Focuses on discrete structures,\n        algorithms, and formal argumentation for computer science. ",
+      "prerequisites": [
+        "MTH1280-D",
+        "MATH_PLACEMENT_40"
+      ],
+      "offering": []
+    },
+    {
+      "code": "CS2200R",
+      "name": "Discrete Structures and Their Algorithms Recitation",
+      "credits": 0,
+      "description": "Required recitation for CS 2200. ",
+      "prerequisites": [],
+      "offering": []
+    },
+    {
+      "code": "CS3100",
+      "name": "Data Structures and Algorithms",
+      "credits": 3,
+      "description": "Implementation of data and control\n        structures, with an introduction to complexity and analysis. ",
+      "prerequisites": [
+        "CS1181-C",
+        "CEG3310-C",
+        "MTH2570-D",
+        "CS2200-D"
+      ],
+      "offering": []
+    },
+    {
+      "code": "CS3180",
+      "name": "Comparative Languages",
+      "credits": 3,
+      "description": "Explores fundamental concepts of modern\n        programming languages. ",
+      "prerequisites": [
+        "CS3100-C"
+      ],
+      "offering": []
+    },
+    {
+      "code": "CS3200",
+      "name": "Theoretical Foundations of Computing",
+      "credits": 3,
+      "description": "Introduction to formal languages,\n        automata, and computability theory. ",
+      "prerequisites": [
+        "CS3100-C"
+      ],
+      "offering": []
+    },
+    {
+      "code": "CEG2350",
+      "name": "Operating System Concepts and Usage",
+      "credits": 4,
+      "description": "Introduction to Linux and Windows\n        operating systems, including scripting and networking. ",
+      "prerequisites": [
+        "CS1160-D",
+        "CS1180-D",
+        "CEG2170-D"
+      ],
+      "offering": []
+    },
+    {
+      "code": "CEG3310",
+      "name": "Computer Organization",
+      "credits": 4,
+      "description": "Covers the organization and operation of\n        digital computers. ",
+      "prerequisites": [
+        "CS1181-C",
+        "CEG2170-C",
+        "CEG3320-D",
+        "EE2000-D"
+      ],
+      "offering": []
+    },
+    {
+      "code": "CEG4110",
+      "name": "Introduction to Software Engineering (IW)",
+      "credits": 3,
+      "description": "Concepts of software engineering,\n        including development life-cycles, design, and project\n        management. ",
+      "prerequisites": [
+        "CS3100-C"
+      ],
+      "offering": []
+    },
+    {
+      "code": "CEG4980",
+      "name": "Team Projects I (IW)",
+      "credits": 3,
+      "description": "A summative team design project. ",
+      "prerequisites": [
+        "CS3100-C",
+        "EGR3350-D",
+        "ENG2140-D",
+        "CEG3400-D",
+        "CS3170-D"
+      ],
+      "offering": []
+    },
+    {
+      "code": "CEG4981",
+      "name": "Team Projects II (IW)",
+      "credits": 3,
+      "description": "Continuation of CEG 4980, where a team\n        implements and tests a system design. ",
+      "prerequisites": [
+        "CEG4980-D"
+      ],
+      "offering": []
+    }
+  ]
+}
