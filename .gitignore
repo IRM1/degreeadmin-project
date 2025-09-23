@@ -47,6 +47,3 @@ build/
 .Trashes
 ehthumbs.db
 Thumbs.db
-
-# Nested Git directory
-frontend/.git/
