@@ -3,6 +3,9 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const { testConnection } = require("./utils/database");
+const studentRoutes = require("./routes/student");
+const courseRoutes = require("./routes/courses");
+const programRoutes = require("./routes/programs");
 
 // Import models to ensure associations are set up
 require("./models");
@@ -49,6 +52,15 @@ app.use("/api/users", require("./routes/users"));
 
 // Test routes (can be removed in production)
 app.use("/api/test", require("./routes/test"));
+
+// Student routes
+app.use("/api/student", studentRoutes);
+
+// Course routes
+app.use("/api/courses", courseRoutes);
+
+// Program routes
+app.use("/api/programs", programRoutes);
 
 // Request logging middleware
 app.use((req, res, next) => {

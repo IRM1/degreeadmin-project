@@ -29,6 +29,17 @@ const loginSchema = Joi.object({
   password: passwordSchema,
 });
 
+// Program request validation schema
+const programRequestSchema = Joi.object({
+  programId: Joi.number().integer().positive().required(),
+  action: Joi.string().valid("add", "remove").required(),
+  reason: Joi.string().min(10).max(500).optional(),
+});
+
+function validateProgramRequest(data) {
+  return programRequestSchema.validate(data);
+}
+
 // Validate login credentials
 function validateLogin(data) {
   return loginSchema.validate(data, { abortEarly: false });
@@ -38,4 +49,5 @@ module.exports = {
   validateLogin,
   usernameSchema,
   passwordSchema,
+  validateProgramRequest,
 };
