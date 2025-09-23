@@ -6,9 +6,20 @@ const { testConnection } = require("./utils/database");
 const studentRoutes = require("./routes/student");
 const courseRoutes = require("./routes/courses");
 const programRoutes = require("./routes/programs");
+const facultyRoutes = require("./routes/faculty");
+const adminRoutes = require("./routes/admin");
+
+const approvalsRoutes = require("./routes/approvals");
 
 // Import models to ensure associations are set up
-require("./models");
+try {
+  console.log("Loading models...");
+  require("./models");
+  console.log("Models loaded successfully");
+} catch (error) {
+  console.error("Error loading models:", error);
+  process.exit(1);
+}
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -40,9 +51,23 @@ app.use(
   })
 );
 
+// Request logging middleware
+app.use((req, res, next) => {
+  console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
+  next();
+});
+
 // Body parsing middleware with limits
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
+
+// app.get("/api/admin-direct-test", (req, res) => {
+//   res.json({
+//     success: true,
+//     message: "Direct admin test working - no middleware",
+//     timestamp: new Date().toISOString(),
+//   });
+// });
 
 // Auth routes
 app.use("/api/auth", require("./routes/auth"));
@@ -56,17 +81,20 @@ app.use("/api/test", require("./routes/test"));
 // Student routes
 app.use("/api/student", studentRoutes);
 
+// Faculty routes
+app.use("/api/faculty", facultyRoutes);
+
+// Admin routes
+app.use("/api/admin", adminRoutes);
+
+// Approvals routes
+app.use("/api/approvals", approvalsRoutes);
+
 // Course routes
 app.use("/api/courses", courseRoutes);
 
 // Program routes
 app.use("/api/programs", programRoutes);
-
-// Request logging middleware
-app.use((req, res, next) => {
-  console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
-  next();
-});
 
 // Health check route
 app.get("/health", (req, res) => {
@@ -74,16 +102,6 @@ app.get("/health", (req, res) => {
     status: "OK",
     timestamp: new Date().toISOString(),
     environment: process.env.NODE_ENV || "development",
-  });
-});
-
-// Enhanced test route
-app.get("/api/test", async (req, res) => {
-  const dbStatus = await testConnection();
-  res.json({
-    message: "DegreeAdmin Backend API is running!",
-    version: "1.0.0",
-    database: dbStatus ? "Connected" : "Disconnected",
   });
 });
 

@@ -13,6 +13,8 @@ const router = express.Router();
 
 const { Schedule } = require("../models");
 const { Op } = require("sequelize");
+const CoopTimelineCalculator = require("../utils/coopTimelineCalculator");
+const NotificationManager = require("../utils/notificationManager");
 
 // Apply authentication to all student routes
 router.use(authenticateToken);
@@ -822,6 +824,297 @@ router.get("/eligible-courses", async (req, res) => {
     res.status(500).json({
       error: true,
       message: "Failed to get eligible courses",
+    });
+  }
+});
+
+// POST /api/student/coop/request - Submit co-op placement request
+router.post("/coop/request", async (req, res) => {
+  try {
+    const {
+      companyName,
+      position,
+      location,
+      description,
+      proposedSemester,
+      proposedYear,
+      duration,
+      learningObjectives,
+      courseRelevance,
+      additionalInfo
+    } = req.body;
+
+    // Import required modules
+    const CoopTimelineCalculator = require("../utils/coopTimelineCalculator");
+    const NotificationManager = require("../utils/notificationManager");
+
+    // Validate required fields
+    if (!companyName || !position || !proposedSemester || !proposedYear || !duration) {
+      return res.status(400).json({
+        error: true,
+        message: "Missing required fields: companyName, position, proposedSemester, proposedYear, duration"
+      });
+    }
+
+    // Validate semester and year
+    const validSemesters = ['fall', 'spring', 'summer'];
+    if (!validSemesters.includes(proposedSemester)) {
+      return res.status(400).json({
+        error: true,
+        message: "Invalid semester. Must be 'fall', 'spring', or 'summer'"
+      });
+    }
+
+    const currentYear = new Date().getFullYear();
+    if (proposedYear < currentYear) {
+      return res.status(400).json({
+        error: true,
+        message: "Proposed year cannot be in the past"
+      });
+    }
+
+    // Validate duration
+    const validDurations = ['1 semester', '2 semesters', '3 months', '6 months', '9 months', '12 months'];
+    if (!validDurations.includes(duration)) {
+      return res.status(400).json({
+        error: true,
+        message: "Invalid duration. Must be one of: " + validDurations.join(', ')
+      });
+    }
+
+    // Get student information including advisor
+    const student = await User.findByPk(req.user.id, {
+      attributes: ['id', 'firstName', 'lastName', 'email', 'advisorId']
+    });
+
+    if (!student.advisorId) {
+      return res.status(400).json({
+        error: true,
+        message: "No advisor assigned. Please contact administration to assign an advisor before submitting co-op requests."
+      });
+    }
+
+    // Calculate timeline impact
+    console.log('Calculating timeline impact for co-op request...');
+    const timelineAnalysis = await CoopTimelineCalculator.calculateTimelineImpact(
+      req.user.id,
+      proposedSemester,
+      proposedYear,
+      duration
+    );
+
+    if (!timelineAnalysis.success) {
+      return res.status(400).json({
+        error: true,
+        message: "Failed to calculate timeline impact",
+        details: timelineAnalysis.errors || [timelineAnalysis.error]
+      });
+    }
+
+    // Check if student is academically ready for co-op
+    const academicImpact = timelineAnalysis.impact.academicImpact;
+    if (!academicImpact.coopReadiness.isReady) {
+      return res.status(400).json({
+        error: true,
+        message: "Not academically ready for co-op placement",
+        requirements: academicImpact.coopReadiness.recommendations,
+        academicStanding: {
+          gpa: academicImpact.currentGPA,
+          creditsCompleted: academicImpact.creditsCompleted,
+          standing: academicImpact.academicStanding
+        }
+      });
+    }
+
+    // Prepare request data for approval system
+    const requestData = {
+      companyName,
+      position,
+      location,
+      description: description || '',
+      semester: proposedSemester,
+      year: proposedYear,
+      duration,
+      learningObjectives: learningObjectives || '',
+      courseRelevance: courseRelevance || '',
+      additionalInfo: additionalInfo || '',
+      timelineImpact: timelineAnalysis.impact,
+      submittedAt: new Date()
+    };
+
+    // Determine priority based on timeline impact
+    let priority = 'medium';
+    if (timelineAnalysis.impact.graduationImpact.semesterDelay === 0) {
+      priority = 'low'; // No graduation delay
+    } else if (timelineAnalysis.impact.graduationImpact.semesterDelay > 1) {
+      priority = 'high'; // Significant delay
+    }
+
+    // Create approval request
+    const approval = await Approval.create({
+      studentId: req.user.id,
+      facultyId: student.advisorId,
+      type: 'coop_request',
+      status: 'pending',
+      priority: priority,
+      requestData: requestData,
+      metadata: {
+        timelineCalculatedAt: new Date(),
+        academicReadinessVerified: true,
+        impactSummary: timelineAnalysis.impact.graduationImpact.impactSummary,
+        recommendation: timelineAnalysis.impact.recommendation
+      }
+    });
+
+    console.log(`Co-op approval request created with ID: ${approval.id}`);
+
+    // Send notification to faculty advisor
+    try {
+      await NotificationManager.notifyApprovalRequest(approval);
+      console.log('Notification sent to faculty advisor');
+    } catch (notificationError) {
+      console.error('Failed to send notification:', notificationError.message);
+      // Don't fail the request if notification fails
+    }
+
+    // Log the approval creation in history (if ApprovalHistory table exists)
+    try {
+      const { ApprovalHistory } = require("../models");
+      await ApprovalHistory.logAction(
+        approval.id,
+        'created',
+        req.user.id,
+        {
+          metadata: {
+            requestType: 'coop_request',
+            company: companyName,
+            position: position,
+            proposedTiming: `${proposedSemester} ${proposedYear}`,
+            duration: duration
+          },
+          ipAddress: req.ip,
+          userAgent: req.get('User-Agent')
+        }
+      );
+      console.log('Approval history logged');
+    } catch (historyError) {
+      console.error('Failed to log approval history:', historyError.message);
+      // Don't fail the request if history logging fails
+    }
+
+    // Prepare response with timeline analysis
+    res.status(201).json({
+      success: true,
+      message: "Co-op request submitted successfully",
+      approval: {
+        id: approval.id,
+        type: approval.type,
+        status: approval.status,
+        priority: approval.priority,
+        createdAt: approval.createdAt
+      },
+      coopDetails: {
+        company: companyName,
+        position: position,
+        location: location,
+        proposedTiming: `${proposedSemester} ${proposedYear}`,
+        duration: duration
+      },
+      timelineImpact: {
+        graduationDelay: timelineAnalysis.impact.graduationImpact.semesterDelay,
+        impactSummary: timelineAnalysis.impact.graduationImpact.impactSummary,
+        recommendation: timelineAnalysis.impact.recommendation.recommendation,
+        financialImpact: timelineAnalysis.impact.financialImpact.netFinancialImpact,
+        courseConflicts: timelineAnalysis.impact.courseConflicts.length
+      },
+      nextSteps: [
+        "Your advisor will review your co-op request",
+        "You will be notified of the decision via email and system notifications",
+        "If approved, work with your advisor to finalize course scheduling",
+        "Begin co-op search and application process with career services"
+      ]
+    });
+
+  } catch (error) {
+    console.error("Co-op request submission error:", error);
+
+    // Provide more specific error messages
+    let errorMessage = "Failed to submit co-op request";
+    if (error.name === 'SequelizeValidationError') {
+      errorMessage = "Invalid data provided";
+    } else if (error.message.includes('timeline')) {
+      errorMessage = "Failed to calculate timeline impact";
+    }
+
+    res.status(500).json({
+      error: true,
+      message: errorMessage,
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+});
+
+// GET /api/student/coop/status - Get current co-op request status
+router.get("/coop/status", async (req, res) => {
+  try {
+    // Find all co-op related approvals for the student
+    const coopApprovals = await Approval.findAll({
+      where: {
+        studentId: req.user.id,
+        type: 'coop_request'
+      },
+      include: [
+        {
+          model: User,
+          as: 'faculty',
+          attributes: ['id', 'firstName', 'lastName', 'email']
+        }
+      ],
+      order: [['createdAt', 'DESC']]
+    });
+
+    // Format the response
+    const coopRequests = coopApprovals.map(approval => ({
+      id: approval.id,
+      status: approval.status,
+      priority: approval.priority,
+      companyName: approval.requestData.companyName,
+      position: approval.requestData.position,
+      proposedTiming: `${approval.requestData.semester} ${approval.requestData.year}`,
+      duration: approval.requestData.duration,
+      submittedAt: approval.createdAt,
+      reviewedAt: approval.reviewedAt,
+      advisor: approval.faculty ? {
+        name: `${approval.faculty.firstName} ${approval.faculty.lastName}`,
+        email: approval.faculty.email
+      } : null,
+      comments: approval.comments,
+      timelineImpact: approval.requestData.timelineImpact ? {
+        graduationDelay: approval.requestData.timelineImpact.graduationImpact?.semesterDelay || 0,
+        impactSummary: approval.requestData.timelineImpact.graduationImpact?.impactSummary || 'No impact calculated'
+      } : null
+    }));
+
+    const summary = {
+      totalRequests: coopRequests.length,
+      pending: coopRequests.filter(r => r.status === 'pending').length,
+      approved: coopRequests.filter(r => r.status === 'approved').length,
+      denied: coopRequests.filter(r => r.status === 'denied').length,
+      processed: coopRequests.filter(r => r.status === 'processed').length
+    };
+
+    res.json({
+      success: true,
+      coopRequests: coopRequests,
+      summary: summary,
+      hasActiveCoop: coopRequests.some(r => r.status === 'approved' || r.status === 'processed')
+    });
+
+  } catch (error) {
+    console.error("Co-op status retrieval error:", error);
+    res.status(500).json({
+      error: true,
+      message: "Failed to retrieve co-op status"
     });
   }
 });

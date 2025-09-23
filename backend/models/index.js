@@ -10,6 +10,7 @@ const UserProgram = require("./UserProgram");
 const Schedule = require("./Schedule");
 const Approval = require("./Approval");
 const Notification = require("./Notification");
+const ApprovalHistory = require("./ApprovalHistory");
 
 // Define all associations
 function setupAssociations() {
@@ -96,6 +97,12 @@ function setupAssociations() {
   // Notification associations
   Notification.belongsTo(User, { foreignKey: "userId" });
   User.hasMany(Notification, { foreignKey: "userId" });
+
+  // ApprovalHistory associations
+  ApprovalHistory.belongsTo(Approval, { foreignKey: "approvalId" });
+  ApprovalHistory.belongsTo(User, { as: "actor", foreignKey: "performedBy" });
+  Approval.hasMany(ApprovalHistory, { as: "history", foreignKey: "approvalId" });
+  User.hasMany(ApprovalHistory, { as: "performedActions", foreignKey: "performedBy" });
 }
 
 // Setup associations
@@ -113,4 +120,5 @@ module.exports = {
   Schedule,
   Approval,
   Notification,
+  ApprovalHistory,
 };
