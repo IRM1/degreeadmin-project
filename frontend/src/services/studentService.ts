@@ -61,17 +61,25 @@ class StudentService {
         return apiService.get('/student/available-programs');
     }
 
-    async getSchedule(): Promise<ApiResponse<StudentSchedule[]>> {
-        return apiService.get('/student/schedule');
+    async getSchedule(year?: number, semester?: string): Promise<ApiResponse> {
+        const params = new URLSearchParams();
+        if (year) params.append('year', year.toString());
+        if (semester) params.append('semester', semester);
+
+        const queryString = params.toString();
+        return apiService.get(`/student/schedule${queryString ? `?${queryString}` : ''}`);
     }
+
 
     async addCourseToSchedule(courseId: number, semester: string, year: number): Promise<ApiResponse> {
         return apiService.post('/student/schedule', {
             courseId,
             semester,
-            year
+            year,
+            status: 'planned'
         });
     }
+
 
     async removeCourseFromSchedule(scheduleId: number): Promise<ApiResponse> {
         return apiService.delete(`/student/schedule/${scheduleId}`);
@@ -88,6 +96,7 @@ class StudentService {
         return apiService.get('/student/coop/status');
     }
 
+
     async requestCoop(coopData: {
         semester: string;
         year: number;
@@ -98,6 +107,68 @@ class StudentService {
     }): Promise<ApiResponse> {
         return apiService.post('/student/coop/request', coopData);
     }
+
+    async getApprovalRequests(): Promise<ApiResponse> {
+        return apiService.get('/student/approvals');
+    }
+
+    async getAllCourses(): Promise<ApiResponse> {
+        return apiService.get('/courses');
+    }
+
+    async searchCourses(params: {
+        q?: string;
+        program?: string;
+        credits?: string;
+        semester?: string;
+        hasPrereq?: string;
+    }): Promise<ApiResponse> {
+        const queryParams = new URLSearchParams();
+
+        Object.entries(params).forEach(([key, value]) => {
+            if (value) queryParams.append(key, value);
+        });
+
+        const queryString = queryParams.toString();
+        return apiService.get(`/courses/search${queryString ? `?${queryString}` : ''}`);
+    }
+
+    async getCourseDetails(courseId: number): Promise<ApiResponse> {
+        return apiService.get(`/courses/${courseId}`);
+    }
+
+    async getProgramCourses(programId: number): Promise<ApiResponse> {
+        return apiService.get(`/programs/${programId}/courses`);
+    }
+
+    async updateScheduleItem(scheduleId: number, updates: {
+        semester?: string;
+        year?: number;
+        status?: string;
+    }): Promise<ApiResponse> {
+        return apiService.put(`/student/schedule/${scheduleId}`, updates);
+    }
+
+    async removeFromSchedule(scheduleId: number): Promise<ApiResponse> {
+        return apiService.delete(`/student/schedule/${scheduleId}`);
+    }
+
+    async getGraduationTimeline(): Promise<ApiResponse> {
+        return apiService.get('/student/graduation-timeline');
+    }
+
+    async getAcademicProgress(): Promise<ApiResponse> {
+        return apiService.get('/student/academic-progress');
+    }
+
+    async checkGraduationFeasibility(targetGraduationDate: string): Promise<ApiResponse> {
+        return apiService.post('/student/graduation-feasibility', {
+            targetGraduationDate
+        });
+    }
+
+
 }
 
-export default new StudentService();
+const studentService = new StudentService();
+export default studentService;
