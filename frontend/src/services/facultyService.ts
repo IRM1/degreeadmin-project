@@ -9,12 +9,17 @@ export interface FacultyAdvisee {
     lastName: string;
     email: string;
     programs: Array<{
+        id: number;
         code: string;
         name: string;
         type: 'major' | 'minor';
-    }>;
-    academicInfo: {
         totalCredits: number;
+        status?: string;
+        enrollmentDate?: string;
+    }>;
+    academicInfo?: {
+        totalCredits: number;
+        completedCredits: number;
         gpa?: number;
         expectedGraduation?: string;
         status: string;
@@ -24,39 +29,57 @@ export interface FacultyAdvisee {
 export interface PendingApproval {
     id: number;
     type: 'program_change' | 'schedule_change' | 'coop_request';
+    status: 'pending' | 'approved' | 'denied';
     student: {
         id: number;
         firstName: string;
         lastName: string;
         username: string;
     };
-    requestData: any;
-    status: 'pending' | 'approved' | 'denied';
+    requestDetails: any;
     submittedAt: string;
+    createdAt?: string;
     metadata?: any;
 }
 
-export interface CoopRequest {
-    id: number;
-    student: {
-        id: number;
-        firstName: string;
-        lastName: string;
-        username: string;
-    };
-    semester: string;
-    year: number;
-    duration: number;
+export interface CoopRequest extends PendingApproval {
+    semester?: string;
+    year?: number;
+    duration?: number;
     company?: string;
     position?: string;
-    status: 'pending' | 'approved' | 'denied';
     timelineImpact?: {
         graduationDelay: number;
         affectedSemesters: string[];
     };
 }
 
+export interface FacultyDashboardData {
+    advisees: FacultyAdvisee[];
+    pendingApprovals: PendingApproval[];
+    coopRequests: CoopRequest[];
+    summary: {
+        totalAdvisees: number;
+        pendingApprovals: number;
+        coopRequests: number;
+    };
+}
+
 class FacultyService {
+    /* async getDashboardData(): Promise<{
+         advisees: ApiResponse<FacultyAdvisee[]>;
+         approvals: ApiResponse<PendingApproval[]>;
+         coops: ApiResponse<CoopRequest[]>;
+     }> {
+         const [advisees, approvals, coops] = await Promise.all([
+             this.getAdvisees(),
+             this.getPendingApprovals(),
+             this.getCoopRequests()
+         ]);
+ 
+         return { advisees, approvals, coops };
+     }*/
+
     async getAdvisees(): Promise<ApiResponse<FacultyAdvisee[]>> {
         return apiService.get('/faculty/advisees');
     }
@@ -97,4 +120,5 @@ class FacultyService {
     }
 }
 
-export default new FacultyService();
+const facultyService = new FacultyService();
+export default facultyService;

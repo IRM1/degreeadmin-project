@@ -30,6 +30,11 @@ export interface ApiResponse<T = any> {
     data?: T;
     user?: User;
     token?: string;
+    advisees?: any[];
+    pendingApprovals?: any[];
+    coopRequests?: any[];
+    summary?: any;
+
 }
 
 // New authentication-specific types

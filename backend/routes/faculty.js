@@ -739,8 +739,8 @@ router.get("/coop/pending", async (req, res) => {
     const coopRequests = await Approval.findAll({
       where: {
         facultyId: req.user.id,
-        type: 'coop_request',
-        status: 'pending'
+        type: "coop_request",
+        status: "pending",
       },
       include: [
         {
@@ -753,14 +753,14 @@ router.get("/coop/pending", async (req, res) => {
               as: "programs",
               through: {
                 attributes: ["status", "enrollmentDate"],
-                where: { status: "active" }
+                where: { status: "active" },
               },
-              attributes: ["id", "code", "name", "type", "totalCredits"]
-            }
-          ]
-        }
+              attributes: ["id", "code", "name", "type", "totalCredits"],
+            },
+          ],
+        },
       ],
-      order: [["createdAt", "ASC"]]
+      order: [["createdAt", "ASC"]],
     });
 
     // Process each co-op request with enhanced details
@@ -773,53 +773,70 @@ router.get("/coop/pending", async (req, res) => {
         const completedSchedules = await Schedule.findAll({
           where: {
             studentId: studentId,
-            status: "completed"
+            status: "completed",
           },
-          include: [{
-            model: Course,
-            attributes: ["credits"]
-          }]
+          include: [
+            {
+              model: Course,
+              attributes: ["credits"],
+            },
+          ],
         });
 
         const completedCredits = completedSchedules.reduce(
-          (sum, schedule) => sum + schedule.Course.credits, 0
+          (sum, schedule) => sum + schedule.Course.credits,
+          0
         );
 
         // Calculate GPA (simplified - you might want to implement proper GPA calculation)
         const gradesWithPoints = completedSchedules
-          .filter(s => s.grade && s.grade !== 'P')
-          .map(s => ({ grade: s.grade, credits: s.Course.credits }));
+          .filter((s) => s.grade && s.grade !== "P")
+          .map((s) => ({ grade: s.grade, credits: s.Course.credits }));
 
         const gradePoints = {
-          'A+': 4.0, 'A': 4.0, 'A-': 3.7,
-          'B+': 3.3, 'B': 3.0, 'B-': 2.7,
-          'C+': 2.3, 'C': 2.0, 'C-': 1.7,
-          'D+': 1.3, 'D': 1.0, 'F': 0.0
+          "A+": 4.0,
+          A: 4.0,
+          "A-": 3.7,
+          "B+": 3.3,
+          B: 3.0,
+          "B-": 2.7,
+          "C+": 2.3,
+          C: 2.0,
+          "C-": 1.7,
+          "D+": 1.3,
+          D: 1.0,
+          F: 0.0,
         };
 
         const totalGradePoints = gradesWithPoints.reduce(
-          (sum, g) => sum + (gradePoints[g.grade] || 0) * g.credits, 0
+          (sum, g) => sum + (gradePoints[g.grade] || 0) * g.credits,
+          0
         );
         const totalGradedCredits = gradesWithPoints.reduce(
-          (sum, g) => sum + g.credits, 0
+          (sum, g) => sum + g.credits,
+          0
         );
-        const gpa = totalGradedCredits > 0 ? totalGradePoints / totalGradedCredits : 0;
+        const gpa =
+          totalGradedCredits > 0 ? totalGradePoints / totalGradedCredits : 0;
 
         // Get timeline impact analysis
-        const timelineAnalysis = await CoopTimelineCalculator.calculateTimelineImpact(
-          studentId,
-          requestData.proposedSemester,
-          requestData.proposedYear,
-          requestData.duration
-        );
+        const timelineAnalysis =
+          await CoopTimelineCalculator.calculateTimelineImpact(
+            studentId,
+            requestData.proposedSemester,
+            requestData.proposedYear,
+            requestData.duration
+          );
 
         // Calculate program progress
         const totalRequiredCredits = request.student.programs.reduce(
-          (sum, program) => sum + program.totalCredits, 0
+          (sum, program) => sum + program.totalCredits,
+          0
         );
-        const progressPercentage = totalRequiredCredits > 0
-          ? Math.round((completedCredits / totalRequiredCredits) * 100)
-          : 0;
+        const progressPercentage =
+          totalRequiredCredits > 0
+            ? Math.round((completedCredits / totalRequiredCredits) * 100)
+            : 0;
 
         return {
           id: request.id,
@@ -830,21 +847,21 @@ router.get("/coop/pending", async (req, res) => {
             firstName: request.student.firstName,
             lastName: request.student.lastName,
             email: request.student.email,
-            programs: request.student.programs.map(p => ({
+            programs: request.student.programs.map((p) => ({
               id: p.id,
               code: p.code,
               name: p.name,
               type: p.type,
               totalCredits: p.totalCredits,
-              status: p.UserProgram.status
+              status: p.UserProgram.status,
             })),
             academicStanding: {
               completedCredits,
               totalRequiredCredits,
               progressPercentage,
               gpa: Math.round(gpa * 100) / 100,
-              academicStatus: gpa >= 2.0 ? 'good_standing' : 'probation'
-            }
+              academicStatus: gpa >= 2.0 ? "good_standing" : "probation",
+            },
           },
           coopDetails: {
             companyName: requestData.companyName,
@@ -856,19 +873,26 @@ router.get("/coop/pending", async (req, res) => {
             duration: requestData.duration,
             learningObjectives: requestData.learningObjectives,
             courseRelevance: requestData.courseRelevance,
-            additionalInfo: requestData.additionalInfo
+            additionalInfo: requestData.additionalInfo,
           },
-          timelineImpact: timelineAnalysis.success ? {
-            graduationDelay: timelineAnalysis.impact.graduationImpact.semesterDelay,
-            affectedSemesters: timelineAnalysis.impact.coopDetails.affectedSemesters.length,
-            courseConflicts: timelineAnalysis.impact.courseConflicts.conflicts.length,
-            recommendationScore: timelineAnalysis.impact.recommendation.score,
-            recommendationReason: timelineAnalysis.impact.recommendation.reason,
-            alternatives: timelineAnalysis.impact.alternatives,
-            financialImpact: timelineAnalysis.impact.financialImpact
-          } : { error: "Timeline analysis unavailable" },
-          priority: request.priority || 'medium',
-          metadata: request.metadata
+          timelineImpact: timelineAnalysis.success
+            ? {
+                graduationDelay:
+                  timelineAnalysis.impact.graduationImpact.semesterDelay,
+                affectedSemesters:
+                  timelineAnalysis.impact.coopDetails.affectedSemesters.length,
+                courseConflicts:
+                  timelineAnalysis.impact.courseConflicts.conflicts.length,
+                recommendationScore:
+                  timelineAnalysis.impact.recommendation.score,
+                recommendationReason:
+                  timelineAnalysis.impact.recommendation.reason,
+                alternatives: timelineAnalysis.impact.alternatives,
+                financialImpact: timelineAnalysis.impact.financialImpact,
+              }
+            : { error: "Timeline analysis unavailable" },
+          priority: request.priority || "medium",
+          metadata: request.metadata,
         };
       })
     );
@@ -881,9 +905,15 @@ router.get("/coop/pending", async (req, res) => {
     }, {});
 
     const riskLevels = {
-      low: processedRequests.filter(r => r.timelineImpact.graduationDelay === 0).length,
-      medium: processedRequests.filter(r => r.timelineImpact.graduationDelay === 1).length,
-      high: processedRequests.filter(r => r.timelineImpact.graduationDelay > 1).length
+      low: processedRequests.filter(
+        (r) => r.timelineImpact.graduationDelay === 0
+      ).length,
+      medium: processedRequests.filter(
+        (r) => r.timelineImpact.graduationDelay === 1
+      ).length,
+      high: processedRequests.filter(
+        (r) => r.timelineImpact.graduationDelay > 1
+      ).length,
     };
 
     res.json({
@@ -893,22 +923,35 @@ router.get("/coop/pending", async (req, res) => {
         totalPending: processedRequests.length,
         semesterBreakdown,
         riskAnalysis: riskLevels,
-        avgGraduationDelay: processedRequests.length > 0
-          ? processedRequests.reduce((sum, r) => sum + (r.timelineImpact.graduationDelay || 0), 0) / processedRequests.length
-          : 0,
+        avgGraduationDelay:
+          processedRequests.length > 0
+            ? processedRequests.reduce(
+                (sum, r) => sum + (r.timelineImpact.graduationDelay || 0),
+                0
+              ) / processedRequests.length
+            : 0,
         readinessDistribution: {
-          ready: processedRequests.filter(r => r.student.academicStanding.gpa >= 2.0 && r.student.academicStanding.completedCredits >= 60).length,
-          conditionallyReady: processedRequests.filter(r => r.student.academicStanding.gpa >= 2.0 && r.student.academicStanding.completedCredits < 60).length,
-          notReady: processedRequests.filter(r => r.student.academicStanding.gpa < 2.0).length
-        }
-      }
+          ready: processedRequests.filter(
+            (r) =>
+              r.student.academicStanding.gpa >= 2.0 &&
+              r.student.academicStanding.completedCredits >= 60
+          ).length,
+          conditionallyReady: processedRequests.filter(
+            (r) =>
+              r.student.academicStanding.gpa >= 2.0 &&
+              r.student.academicStanding.completedCredits < 60
+          ).length,
+          notReady: processedRequests.filter(
+            (r) => r.student.academicStanding.gpa < 2.0
+          ).length,
+        },
+      },
     });
-
   } catch (error) {
     console.error("Get co-op pending requests error:", error);
     res.status(500).json({
       error: true,
-      message: "Failed to fetch pending co-op requests"
+      message: "Failed to fetch pending co-op requests",
     });
   }
 });
@@ -920,17 +963,17 @@ router.post("/coop/:id/decision", async (req, res) => {
     const { decision, comments, conditions, alternativeTiming } = req.body;
 
     // Validate decision
-    if (!['approve', 'deny', 'conditional'].includes(decision)) {
+    if (!["approve", "deny", "conditional"].includes(decision)) {
       return res.status(400).json({
         error: true,
-        message: "Decision must be 'approve', 'deny', or 'conditional'"
+        message: "Decision must be 'approve', 'deny', or 'conditional'",
       });
     }
 
-    if (['deny', 'conditional'].includes(decision) && !comments) {
+    if (["deny", "conditional"].includes(decision) && !comments) {
       return res.status(400).json({
         error: true,
-        message: "Comments are required for deny or conditional decisions"
+        message: "Comments are required for deny or conditional decisions",
       });
     }
 
@@ -939,20 +982,22 @@ router.post("/coop/:id/decision", async (req, res) => {
       where: {
         id: parseInt(id),
         facultyId: req.user.id,
-        type: 'coop_request',
-        status: 'pending'
+        type: "coop_request",
+        status: "pending",
       },
-      include: [{
-        model: User,
-        as: "student",
-        attributes: ["id", "firstName", "lastName", "username", "email"]
-      }]
+      include: [
+        {
+          model: User,
+          as: "student",
+          attributes: ["id", "firstName", "lastName", "username", "email"],
+        },
+      ],
     });
 
     if (!approval) {
       return res.status(404).json({
         error: true,
-        message: "Co-op request not found or not authorized"
+        message: "Co-op request not found or not authorized",
       });
     }
 
@@ -961,25 +1006,31 @@ router.post("/coop/:id/decision", async (req, res) => {
 
     // Process decision
     switch (decision) {
-      case 'approve':
-        newStatus = 'approved';
-        notificationTitle = 'Co-op Request Approved';
-        notificationMessage = `Your co-op request for ${requestData.proposedSemester} ${requestData.proposedYear} at ${requestData.companyName} has been approved by ${req.user.firstName} ${req.user.lastName}.${comments ? ` Comments: ${comments}` : ''}`;
-        notificationType = 'success';
+      case "approve":
+        newStatus = "approved";
+        notificationTitle = "Co-op Request Approved";
+        notificationMessage = `Your co-op request for ${
+          requestData.proposedSemester
+        } ${requestData.proposedYear} at ${
+          requestData.companyName
+        } has been approved by ${req.user.firstName} ${req.user.lastName}.${
+          comments ? ` Comments: ${comments}` : ""
+        }`;
+        notificationType = "success";
         break;
 
-      case 'deny':
-        newStatus = 'denied';
-        notificationTitle = 'Co-op Request Denied';
+      case "deny":
+        newStatus = "denied";
+        notificationTitle = "Co-op Request Denied";
         notificationMessage = `Your co-op request for ${requestData.proposedSemester} ${requestData.proposedYear} at ${requestData.companyName} has been denied by ${req.user.firstName} ${req.user.lastName}. Reason: ${comments}`;
-        notificationType = 'error';
+        notificationType = "error";
         break;
 
-      case 'conditional':
-        newStatus = 'conditional_approval';
-        notificationTitle = 'Co-op Request - Conditional Approval';
+      case "conditional":
+        newStatus = "conditional_approval";
+        notificationTitle = "Co-op Request - Conditional Approval";
         notificationMessage = `Your co-op request for ${requestData.proposedSemester} ${requestData.proposedYear} at ${requestData.companyName} has conditional approval from ${req.user.firstName} ${req.user.lastName}. Conditions: ${comments}`;
-        notificationType = 'warning';
+        notificationType = "warning";
         break;
     }
 
@@ -988,23 +1039,23 @@ router.post("/coop/:id/decision", async (req, res) => {
       status: newStatus,
       comments: comments || null,
       reviewedAt: new Date(),
-      reviewedBy: req.user.id
+      reviewedBy: req.user.id,
     };
 
     // Add additional data for conditional approval
-    if (decision === 'conditional') {
+    if (decision === "conditional") {
       updateData.metadata = {
         ...approval.metadata,
         conditions: conditions || [],
         alternativeTiming: alternativeTiming || null,
-        conditionalApprovalDate: new Date()
+        conditionalApprovalDate: new Date(),
       };
     }
 
     await approval.update(updateData);
 
     // Log the decision in approval history
-    const ApprovalHistory = require('../models/ApprovalHistory');
+    const ApprovalHistory = require("../models/ApprovalHistory");
     await ApprovalHistory.logAction(
       approval.id,
       `faculty_${decision}`,
@@ -1016,8 +1067,8 @@ router.post("/coop/:id/decision", async (req, res) => {
           conditions: conditions,
           alternativeTiming: alternativeTiming,
           ipAddress: req.ip,
-          userAgent: req.get('User-Agent')
-        }
+          userAgent: req.get("User-Agent"),
+        },
       }
     );
 
@@ -1027,12 +1078,12 @@ router.post("/coop/:id/decision", async (req, res) => {
       title: notificationTitle,
       message: notificationMessage,
       type: notificationType,
-      category: 'approval',
-      priority: 'high'
+      category: "approval",
+      priority: "high",
     });
 
     // For approved requests, notify relevant parties and begin processing
-    if (decision === 'approve') {
+    if (decision === "approve") {
       // Could trigger additional workflows here like:
       // - Registrar notification
       // - Schedule blocking
@@ -1041,29 +1092,37 @@ router.post("/coop/:id/decision", async (req, res) => {
       // For now, just log the approval for processing
       await ApprovalHistory.logAction(
         approval.id,
-        'ready_for_processing',
+        "ready_for_processing",
         req.user.id,
         {
-          comments: 'Co-op request approved and ready for administrative processing',
+          comments:
+            "Co-op request approved and ready for administrative processing",
           metadata: {
             processingRequired: true,
-            coopDetails: requestData
-          }
+            coopDetails: requestData,
+          },
         }
       );
     }
 
     // Re-calculate timeline impact with the decision context
-    const timelineAnalysis = await CoopTimelineCalculator.calculateTimelineImpact(
-      approval.studentId,
-      requestData.proposedSemester,
-      requestData.proposedYear,
-      requestData.duration
-    );
+    const timelineAnalysis =
+      await CoopTimelineCalculator.calculateTimelineImpact(
+        approval.studentId,
+        requestData.proposedSemester,
+        requestData.proposedYear,
+        requestData.duration
+      );
 
     res.json({
       success: true,
-      message: `Co-op request ${decision === 'approve' ? 'approved' : decision === 'deny' ? 'denied' : 'conditionally approved'}`,
+      message: `Co-op request ${
+        decision === "approve"
+          ? "approved"
+          : decision === "deny"
+          ? "denied"
+          : "conditionally approved"
+      }`,
       approval: {
         id: approval.id,
         type: approval.type,
@@ -1072,39 +1131,93 @@ router.post("/coop/:id/decision", async (req, res) => {
           id: approval.student.id,
           firstName: approval.student.firstName,
           lastName: approval.student.lastName,
-          username: approval.student.username
+          username: approval.student.username,
         },
         coopDetails: {
           companyName: requestData.companyName,
           position: requestData.position,
           proposedSemester: requestData.proposedSemester,
           proposedYear: requestData.proposedYear,
-          duration: requestData.duration
+          duration: requestData.duration,
         },
         decision: {
           type: decision,
           reviewedBy: {
             id: req.user.id,
             firstName: req.user.firstName,
-            lastName: req.user.lastName
+            lastName: req.user.lastName,
           },
           reviewedAt: approval.reviewedAt,
           comments: approval.comments,
           conditions: conditions || null,
-          alternativeTiming: alternativeTiming || null
+          alternativeTiming: alternativeTiming || null,
         },
-        timelineImpact: timelineAnalysis.success ? {
-          graduationDelay: timelineAnalysis.impact.graduationImpact.semesterDelay,
-          recommendationScore: timelineAnalysis.impact.recommendation.score
-        } : null
-      }
+        timelineImpact: timelineAnalysis.success
+          ? {
+              graduationDelay:
+                timelineAnalysis.impact.graduationImpact.semesterDelay,
+              recommendationScore: timelineAnalysis.impact.recommendation.score,
+            }
+          : null,
+      },
     });
-
   } catch (error) {
     console.error("Co-op decision error:", error);
     res.status(500).json({
       error: true,
-      message: "Failed to process co-op decision"
+      message: "Failed to process co-op decision",
+    });
+  }
+});
+
+// GET /api/faculty/approvals/history - Get approval history for this faculty member
+router.get("/approvals/history", async (req, res) => {
+  try {
+    // Get completed approvals for this faculty member
+    const approvals = await Approval.findAll({
+      where: {
+        facultyId: req.user.id,
+        status: {
+          [Op.in]: ["approved", "denied", "processed"],
+        },
+      },
+      include: [
+        {
+          model: User,
+          as: "student",
+          attributes: ["id", "firstName", "lastName", "username"],
+        },
+      ],
+      order: [["updatedAt", "DESC"]], // Most recent first
+    });
+
+    // Format the response
+    const formattedHistory = approvals.map((approval) => ({
+      id: approval.id,
+      type: approval.type,
+      status: approval.status,
+      student: {
+        firstName: approval.student.firstName,
+        lastName: approval.student.lastName,
+        username: approval.student.username,
+      },
+      requestDetails: approval.requestData, // Your backend uses requestData
+      submittedAt: approval.createdAt,
+      reviewedAt: approval.reviewedAt || approval.updatedAt, // When status was last changed
+      processedAt: approval.processedAt,
+      comments: approval.comments,
+    }));
+
+    res.json({
+      success: true,
+      data: formattedHistory,
+      count: formattedHistory.length,
+    });
+  } catch (error) {
+    console.error("Error fetching approval history:", error);
+    res.status(500).json({
+      error: true,
+      message: "Failed to fetch approval history",
     });
   }
 });

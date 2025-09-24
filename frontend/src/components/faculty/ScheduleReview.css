@@ -1,0 +1,591 @@
+.schedule-review {
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  min-height: 600px;
+}
+
+.schedule-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #e9ecef;
+}
+
+.header-content h3 {
+  margin: 0 0 5px 0;
+  color: #2c3e50;
+  font-size: 1.4rem;
+}
+
+.header-content p {
+  margin: 0;
+  color: #6c757d;
+  font-size: 0.9rem;
+}
+
+.student-selector {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.student-selector label {
+  font-weight: 600;
+  color: #495057;
+}
+
+.student-selector select {
+  padding: 8px 12px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  background: white;
+  font-size: 0.9rem;
+  min-width: 250px;
+}
+
+.student-info-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  border-left: 4px solid #007bff;
+}
+
+.student-basic-info h4 {
+  margin: 0 0 8px 0;
+  color: #2c3e50;
+}
+
+.programs {
+  display: flex;
+  gap: 8px;
+}
+
+.program-tag {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.program-tag.major {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.program-tag.minor {
+  background: #f3e5f5;
+  color: #7b1fa2;
+}
+
+.progress-summary {
+  display: flex;
+  gap: 20px;
+}
+
+.progress-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.progress-item .label {
+  font-size: 0.8rem;
+  color: #6c757d;
+  margin-bottom: 4px;
+}
+
+.progress-item .value {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.progress-item .value.has-conflicts {
+  color: #dc3545;
+}
+
+.progress-item .value.no-conflicts {
+  color: #28a745;
+}
+
+.view-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.view-modes {
+  display: flex;
+  gap: 5px;
+}
+
+.view-button {
+  padding: 8px 16px;
+  border: 1px solid #dee2e6;
+  background: white;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.view-button:hover {
+  border-color: #007bff;
+  color: #007bff;
+}
+
+.view-button.active {
+  background: #007bff;
+  color: white;
+  border-color: #007bff;
+}
+
+.semester-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.semester-filter label {
+  font-weight: 600;
+  color: #495057;
+  font-size: 0.9rem;
+}
+
+.semester-filter select {
+  padding: 6px 10px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  background: white;
+  font-size: 0.9rem;
+}
+
+.schedule-content {
+  background: white;
+  border-radius: 8px;
+  min-height: 400px;
+}
+
+.schedule-loading,
+.schedule-review-loading,
+.no-schedule,
+.no-advisees {
+  text-align: center;
+  padding: 60px 20px;
+  color: #6c757d;
+  font-size: 1.1rem;
+}
+
+/* Semester View Styles */
+.semester-view {
+  display: grid;
+  gap: 20px;
+  padding: 20px;
+}
+
+.semester-card {
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.semester-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f8f9fa;
+  padding: 15px 20px;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.semester-header h4 {
+  margin: 0;
+  color: #2c3e50;
+}
+
+.semester-stats {
+  display: flex;
+  gap: 15px;
+  font-size: 0.9rem;
+}
+
+.credit-total {
+  color: #007bff;
+  font-weight: 600;
+}
+
+.course-count {
+  color: #6c757d;
+}
+
+.courses-list {
+  padding: 15px 20px;
+}
+
+.course-item {
+  border-bottom: 1px solid #f1f3f4;
+  padding: 12px 0;
+}
+
+.course-item:last-child {
+  border-bottom: none;
+}
+
+.course-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 8px;
+}
+
+.course-code {
+  font-family: "Courier New", monospace;
+  font-weight: 600;
+  color: #2c3e50;
+  min-width: 80px;
+}
+
+.course-name {
+  flex: 1;
+  color: #495057;
+}
+
+.course-credits {
+  color: #6c757d;
+  font-size: 0.9rem;
+  min-width: 40px;
+  text-align: right;
+}
+
+.course-details {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.course-status {
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-completed {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-enrolled {
+  background: #d1ecf1;
+  color: #0c5460;
+}
+
+.status-planned {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-failed {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.status-withdrawn {
+  background: #e2e3e5;
+  color: #383d41;
+}
+
+.course-grade {
+  font-size: 0.8rem;
+  color: #495057;
+  font-weight: 600;
+}
+
+.prerequisites {
+  font-size: 0.8rem;
+  color: #6c757d;
+  font-style: italic;
+}
+
+.semester-summary {
+  background: #f8f9fa;
+  padding: 15px 20px;
+  border-top: 1px solid #e9ecef;
+}
+
+.status-breakdown {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.status-chip {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+/* Progress View Styles */
+.progress-view {
+  padding: 20px;
+}
+
+.progress-overview {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.overall-progress {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.overall-progress h4 {
+  margin: 0 0 20px 0;
+  color: #2c3e50;
+}
+
+.progress-bar-container {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 20px;
+  background: #e9ecef;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #007bff, #0056b3);
+  border-radius: 10px;
+  transition: width 0.3s ease;
+}
+
+.progress-text {
+  font-weight: 600;
+  color: #2c3e50;
+  min-width: 80px;
+}
+
+.progress-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.stat-card {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+}
+
+.stat-card h5 {
+  margin: 0 0 10px 0;
+  color: #6c757d;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.stat-card .stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+/* Conflicts View Styles */
+.conflicts-view {
+  padding: 20px;
+}
+
+.no-conflicts {
+  text-align: center;
+  padding: 60px 20px;
+  background: #d4edda;
+  border: 1px solid #c3e6cb;
+  border-radius: 8px;
+  color: #155724;
+}
+
+.no-conflicts h4 {
+  margin: 0 0 10px 0;
+  color: #155724;
+}
+
+.conflicts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.conflict-item {
+  border-radius: 8px;
+  padding: 20px;
+  border-left: 4px solid;
+}
+
+.conflict-item.error {
+  background: #fff5f5;
+  border-left-color: #dc3545;
+}
+
+.conflict-item.warning {
+  background: #fffbf0;
+  border-left-color: #ffc107;
+}
+
+.conflict-item.info {
+  background: #f0f9ff;
+  border-left-color: #17a2b8;
+}
+
+.conflict-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.conflict-icon {
+  font-size: 1.2rem;
+}
+
+.conflict-type {
+  font-weight: 600;
+  color: #2c3e50;
+  font-size: 0.9rem;
+}
+
+.conflict-course {
+  background: #e9ecef;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: "Courier New", monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.conflict-semester {
+  color: #6c757d;
+  font-size: 0.8rem;
+  background: #f8f9fa;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.conflict-message {
+  color: #495057;
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.conflict-suggestions {
+  background: rgba(255, 255, 255, 0.5);
+  padding: 15px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.conflict-suggestions strong {
+  color: #2c3e50;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.conflict-suggestions ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.conflict-suggestions li {
+  margin-bottom: 5px;
+  color: #495057;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .schedule-review {
+    padding: 15px;
+  }
+
+  .schedule-header {
+    flex-direction: column;
+    gap: 15px;
+    align-items: stretch;
+  }
+
+  .student-info-bar {
+    flex-direction: column;
+    gap: 15px;
+    align-items: stretch;
+  }
+
+  .progress-summary {
+    justify-content: space-around;
+    flex-wrap: wrap;
+  }
+
+  .view-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .view-modes {
+    justify-content: center;
+  }
+
+  .semester-filter {
+    justify-content: center;
+  }
+
+  .course-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .course-details {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .conflict-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .progress-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .progress-bar-container {
+    flex-direction: column;
+    gap: 10px;
+  }
+}

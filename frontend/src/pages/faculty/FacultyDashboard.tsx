@@ -1,15 +1,124 @@
 // src/pages/faculty/FacultyDashboard.tsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "../../contexts/AuthContext";
+import facultyService, {
+  FacultyAdvisee,
+  PendingApproval,
+  CoopRequest,
+} from "../../services/facultyService";
+import { testFacultyEndpoints } from "../../utils/testFacultyAPI";
+import { debugFacultyAPI } from "../../utils/debugFacultyAPI";
+import { AdviseeProfile } from "../../components/faculty/AdviseeProfile";
+import { ApprovalQueue } from "../../components/faculty/ApprovalQueue";
+import { ApprovalHistory } from "../../components/faculty/ApprovalHistory";
+import { ScheduleReview } from "../../components/faculty/ScheduleReview";
+import { CoopManagement } from "../../components/faculty/CoopManagement";
+import { CommunicationDashboard } from "../../components/faculty/CommunicationDashboard";
 import "./FacultyDashboard.css";
 
-type TabType = "overview" | "advisees" | "approvals" | "coop";
+type TabType =
+  | "overview"
+  | "advisees"
+  | "approvals"
+  | "schedules"
+  | "communication"
+  | "history"
+  | "coop";
 
 const FacultyDashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabType>("overview");
+  const [loading, setLoading] = useState(true);
+  const [advisees, setAdvisees] = useState<FacultyAdvisee[]>([]);
+  const [pendingApprovals, setPendingApprovals] = useState<PendingApproval[]>(
+    []
+  );
+  const [coopRequests, setCoopRequests] = useState<CoopRequest[]>([]);
+  const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
+  const [selectedAdviseeForProfile, setSelectedAdviseeForProfile] =
+    useState<FacultyAdvisee | null>(null);
+
+  useEffect(() => {
+    loadDashboardData();
+  }, []);
+
+  const loadDashboardData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const adviseesResponse = await facultyService.getAdvisees();
+      const approvalsResponse = await facultyService.getPendingApprovals();
+      const coopResponse = await facultyService.getCoopRequests();
+
+      // Handle advisees - your backend returns { success: true, advisees: [...] }
+      if (adviseesResponse.success && adviseesResponse.advisees) {
+        setAdvisees(adviseesResponse.advisees);
+      }
+
+      // Handle approvals - your backend returns { success: true, pendingApprovals: [...] }
+      if (approvalsResponse.success && approvalsResponse.pendingApprovals) {
+        setPendingApprovals(approvalsResponse.pendingApprovals);
+      }
+
+      // Handle coop requests - your backend returns { success: true, coopRequests: [...] }
+      if (coopResponse.success && coopResponse.coopRequests) {
+        setCoopRequests(coopResponse.coopRequests);
+      }
+    } catch (err) {
+      console.error("Error loading dashboard data:", err);
+      setError("Failed to load dashboard data");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const getStatusBadgeClass = (gpa?: number, status?: string) => {
+    if (gpa && gpa >= 3.5) return "excellent";
+    if (gpa && gpa >= 3.0) return "good";
+    if (gpa && gpa < 3.0) return "warning";
+    return "good";
+  };
 
   const renderTabContent = () => {
+    if (loading) {
+      return (
+        <div className="tab-content">
+          <div style={{ textAlign: "center", padding: "40px" }}>
+            Loading dashboard data...
+          </div>
+        </div>
+      );
+    }
+
+    if (error) {
+      return (
+        <div className="tab-content">
+          <div style={{ textAlign: "center", padding: "40px", color: "red" }}>
+            Error: {error}
+            <br />
+            <button
+              onClick={loadDashboardData}
+              className="btn btn-outline"
+              style={{ marginTop: "10px" }}
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      );
+    }
+
     switch (activeTab) {
       case "overview":
         return (
@@ -18,18 +127,18 @@ const FacultyDashboard: React.FC = () => {
             <div className="overview-grid">
               <div className="overview-card">
                 <h4>My Advisees</h4>
-                <p>3 Students</p>
+                <p>{advisees.length} Students</p>
                 <small>Active academic advisements</small>
               </div>
               <div className="overview-card">
                 <h4>Pending Approvals</h4>
-                <p>2 Requests</p>
+                <p>{pendingApprovals.length} Requests</p>
                 <small>Program changes and co-op requests</small>
               </div>
               <div className="overview-card">
-                <h4>Recent Activity</h4>
-                <p>5 Actions</p>
-                <small>Last 7 days</small>
+                <h4>Co-op Requests</h4>
+                <p>{coopRequests.length} Pending</p>
+                <small>Co-op applications to review</small>
               </div>
               <div className="overview-card">
                 <h4>Semester Status</h4>
@@ -41,27 +150,60 @@ const FacultyDashboard: React.FC = () => {
             <div className="recent-activity">
               <h4>Recent Activity</h4>
               <div className="activity-list">
-                <div className="activity-item">
-                  <div className="activity-info">
-                    <strong>Alice Johnson</strong> requested to add Mathematics
-                    Minor
+                {pendingApprovals.slice(0, 3).map((approval) => (
+                  <div key={approval.id} className="activity-item">
+                    <div className="activity-info">
+                      <strong>
+                        {approval.student.firstName} {approval.student.lastName}
+                      </strong>{" "}
+                      submitted {approval.type.replace("_", " ")}
+                    </div>
+                    <div className="activity-time">
+                      {formatDate(approval.createdAt || approval.submittedAt)}
+                    </div>
                   </div>
-                  <div className="activity-time">2 hours ago</div>
-                </div>
-                <div className="activity-item">
-                  <div className="activity-info">
-                    <strong>Bob Smith</strong> submitted co-op request for
-                    Spring 2026
+                ))}
+                {pendingApprovals.length === 0 && (
+                  <div className="activity-item">
+                    <div className="activity-info">No recent activity</div>
                   </div>
-                  <div className="activity-time">1 day ago</div>
-                </div>
-                <div className="activity-item">
-                  <div className="activity-info">
-                    <strong>Carol Davis</strong> schedule updated for Fall 2025
-                  </div>
-                  <div className="activity-time">3 days ago</div>
-                </div>
+                )}
               </div>
+            </div>
+
+            {/* Temporary API Test Section */}
+            <div
+              className="api-test-section"
+              style={{
+                marginTop: "20px",
+                padding: "15px",
+                border: "1px dashed #ccc",
+                borderRadius: "4px",
+              }}
+            >
+              <h4>API Testing (Temporary)</h4>
+              <button
+                onClick={testFacultyEndpoints}
+                className="btn btn-outline"
+                style={{ marginRight: "10px" }}
+              >
+                Test Faculty API
+              </button>
+              <button onClick={loadDashboardData} className="btn btn-outline">
+                Reload Data
+              </button>
+              <button
+                onClick={debugFacultyAPI}
+                className="btn btn-outline"
+                style={{ marginRight: "10px" }}
+              >
+                Debug API Structure
+              </button>
+              <small
+                style={{ color: "#666", display: "block", marginTop: "5px" }}
+              >
+                Check browser console for results
+              </small>
             </div>
           </div>
         );
@@ -69,237 +211,127 @@ const FacultyDashboard: React.FC = () => {
       case "advisees":
         return (
           <div className="tab-content">
-            <h3>My Advisees</h3>
+            <h3>My Advisees ({advisees.length})</h3>
             <div className="advisees-grid">
-              <div className="advisee-card">
-                <div className="advisee-header">
-                  <h4>Alice Johnson</h4>
-                  <span className="student-id">mydegree</span>
+              {advisees.map((advisee) => (
+                <div key={advisee.id} className="advisee-card">
+                  <div className="advisee-header">
+                    <h4>
+                      {advisee.firstName} {advisee.lastName}
+                    </h4>
+                    <span className="student-id">{advisee.username}</span>
+                  </div>
+                  <div className="advisee-details">
+                    <p>
+                      <strong>Programs:</strong>
+                    </p>
+                    <div className="programs-list">
+                      {advisee.programs.map((program) => (
+                        <span
+                          key={program.id}
+                          className={`program-badge ${program.type}`}
+                        >
+                          {program.code}
+                        </span>
+                      ))}
+                    </div>
+                    {advisee.academicInfo && (
+                      <>
+                        <p>
+                          <strong>Credits:</strong>{" "}
+                          {advisee.academicInfo.completedCredits || 0} /{" "}
+                          {advisee.academicInfo.totalCredits || "N/A"}
+                        </p>
+                        <p>
+                          <strong>GPA:</strong>{" "}
+                          {advisee.academicInfo.gpa?.toFixed(2) || "N/A"}
+                        </p>
+                        <p>
+                          <strong>Expected Graduation:</strong>{" "}
+                          {advisee.academicInfo.expectedGraduation || "TBD"}
+                        </p>
+                      </>
+                    )}
+                  </div>
+                  <div className="advisee-status">
+                    <span
+                      className={`status-badge ${getStatusBadgeClass(
+                        advisee.academicInfo?.gpa,
+                        advisee.academicInfo?.status
+                      )}`}
+                    >
+                      {advisee.academicInfo?.status || "Good Standing"}
+                    </span>
+                  </div>
+                  <div className="advisee-actions">
+                    <button
+                      className="btn btn-sm"
+                      onClick={() => setSelectedAdviseeForProfile(advisee)}
+                    >
+                      View Profile
+                    </button>
+                    <button className="btn btn-sm">View Schedule</button>
+                    <button className="btn btn-sm btn-outline">
+                      Send Message
+                    </button>
+                  </div>
                 </div>
-                <div className="advisee-details">
+              ))}
+              {advisees.length === 0 && (
+                <div className="no-advisees">
+                  <p>No advisees assigned to you.</p>
                   <p>
-                    <strong>Program:</strong> Computer Science (BSCS)
-                  </p>
-                  <p>
-                    <strong>Credits:</strong> 45 / 120
-                  </p>
-                  <p>
-                    <strong>GPA:</strong> 3.4
-                  </p>
-                  <p>
-                    <strong>Expected Graduation:</strong> Spring 2027
-                  </p>
-                </div>
-                <div className="advisee-status">
-                  <span className="status-badge good">On Track</span>
-                </div>
-                <div className="advisee-actions">
-                  <button className="btn btn-sm">View Schedule</button>
-                  <button className="btn btn-sm btn-outline">
-                    Send Message
-                  </button>
-                </div>
-              </div>
-
-              <div className="advisee-card">
-                <div className="advisee-header">
-                  <h4>Bob Smith</h4>
-                  <span className="student-id">planacad</span>
-                </div>
-                <div className="advisee-details">
-                  <p>
-                    <strong>Program:</strong> BSCS + Math Minor
-                  </p>
-                  <p>
-                    <strong>Credits:</strong> 60 / 138
-                  </p>
-                  <p>
-                    <strong>GPA:</strong> 3.7
-                  </p>
-                  <p>
-                    <strong>Expected Graduation:</strong> Fall 2026
-                  </p>
-                </div>
-                <div className="advisee-status">
-                  <span className="status-badge excellent">Excellent</span>
-                </div>
-                <div className="advisee-actions">
-                  <button className="btn btn-sm">View Schedule</button>
-                  <button className="btn btn-sm btn-outline">
-                    Send Message
-                  </button>
-                </div>
-              </div>
-
-              <div className="advisee-card">
-                <div className="advisee-header">
-                  <h4>Carol Davis</h4>
-                  <span className="student-id">schdlman</span>
-                </div>
-                <div className="advisee-details">
-                  <p>
-                    <strong>Program:</strong> BSCS + 2 Minors
-                  </p>
-                  <p>
-                    <strong>Credits:</strong> 30 / 156
-                  </p>
-                  <p>
-                    <strong>GPA:</strong> 3.2
-                  </p>
-                  <p>
-                    <strong>Expected Graduation:</strong> Spring 2028
+                    Contact your department administrator for advisee
+                    assignments.
                   </p>
                 </div>
-                <div className="advisee-status">
-                  <span className="status-badge warning">Needs Attention</span>
-                </div>
-                <div className="advisee-actions">
-                  <button className="btn btn-sm">View Schedule</button>
-                  <button className="btn btn-sm btn-outline">
-                    Send Message
-                  </button>
-                </div>
-              </div>
+              )}
             </div>
+
+            {/* Advisee Profile Modal */}
+            {selectedAdviseeForProfile && (
+              <AdviseeProfile
+                advisee={selectedAdviseeForProfile}
+                allAdvisees={advisees}
+                onSelectAdvisee={setSelectedAdviseeForProfile}
+                onClose={() => setSelectedAdviseeForProfile(null)}
+              />
+            )}
           </div>
         );
 
       case "approvals":
         return (
           <div className="tab-content">
-            <h3>Pending Approvals</h3>
-            <div className="approvals-list">
-              <div className="approval-item">
-                <div className="approval-header">
-                  <div className="approval-info">
-                    <h4>Program Change Request</h4>
-                    <p>
-                      <strong>Student:</strong> Alice Johnson (mydegree)
-                    </p>
-                  </div>
-                  <div className="approval-type program-change">
-                    Program Change
-                  </div>
-                </div>
-                <div className="approval-details">
-                  <p>
-                    <strong>Request:</strong> Add Mathematics Minor
-                  </p>
-                  <p>
-                    <strong>Reason:</strong> Interested in pursuing graduate
-                    studies in applied mathematics
-                  </p>
-                  <p>
-                    <strong>Impact:</strong> +18 credits, graduation delay by 1
-                    semester
-                  </p>
-                  <p>
-                    <strong>Submitted:</strong> 2 hours ago
-                  </p>
-                </div>
-                <div className="approval-actions">
-                  <button className="btn btn-success">Approve</button>
-                  <button className="btn btn-danger">Deny</button>
-                  <button className="btn btn-outline">Request More Info</button>
-                </div>
-              </div>
+            <ApprovalQueue refreshTrigger={Date.now()} />
+          </div>
+        );
 
-              <div className="approval-item">
-                <div className="approval-header">
-                  <div className="approval-info">
-                    <h4>Co-op Request</h4>
-                    <p>
-                      <strong>Student:</strong> Bob Smith (planacad)
-                    </p>
-                  </div>
-                  <div className="approval-type coop-request">
-                    Co-op Request
-                  </div>
-                </div>
-                <div className="approval-details">
-                  <p>
-                    <strong>Position:</strong> Software Development Intern at
-                    Tech Corp
-                  </p>
-                  <p>
-                    <strong>Duration:</strong> Spring 2026 (6 months)
-                  </p>
-                  <p>
-                    <strong>Impact:</strong> Graduation delay by 1 semester to
-                    Spring 2027
-                  </p>
-                  <p>
-                    <strong>GPA Requirement:</strong> Met (3.7 GPA)
-                  </p>
-                  <p>
-                    <strong>Submitted:</strong> 1 day ago
-                  </p>
-                </div>
-                <div className="approval-actions">
-                  <button className="btn btn-success">Approve</button>
-                  <button className="btn btn-danger">Deny</button>
-                  <button className="btn btn-outline">Request More Info</button>
-                </div>
-              </div>
-            </div>
+      case "schedules":
+        return (
+          <div className="tab-content">
+            <ScheduleReview />
+          </div>
+        );
 
-            <div className="approval-history">
-              <h4>Recent Approvals</h4>
-              <div className="history-list">
-                <div className="history-item approved">
-                  <span className="history-status">Approved</span>
-                  <span>Carol Davis - Schedule Change</span>
-                  <span className="history-date">3 days ago</span>
-                </div>
-                <div className="history-item denied">
-                  <span className="history-status">Denied</span>
-                  <span>David Wilson - Second Major Addition</span>
-                  <span className="history-date">1 week ago</span>
-                </div>
-              </div>
-            </div>
+      case "communication":
+        return (
+          <div className="tab-content">
+            <CommunicationDashboard />
+          </div>
+        );
+
+      case "history":
+        return (
+          <div className="tab-content">
+            <ApprovalHistory />
           </div>
         );
 
       case "coop":
         return (
           <div className="tab-content">
-            <h3>Co-op Management</h3>
-            <div className="coop-summary">
-              <div className="summary-card">
-                <h4>Active Co-ops</h4>
-                <p>0 Students</p>
-              </div>
-              <div className="summary-card">
-                <h4>Pending Requests</h4>
-                <p>1 Request</p>
-              </div>
-              <div className="summary-card">
-                <h4>Completed Co-ops</h4>
-                <p>2 Students</p>
-              </div>
-            </div>
-
-            <div className="coop-timeline">
-              <h4>Co-op Timeline</h4>
-              <div className="timeline">
-                <div className="timeline-item">
-                  <div className="timeline-marker pending"></div>
-                  <div className="timeline-content">
-                    <h5>Spring 2026</h5>
-                    <p>Bob Smith - Pending approval</p>
-                    <small>Software Development Intern</small>
-                  </div>
-                </div>
-                <div className="timeline-item">
-                  <div className="timeline-marker completed"></div>
-                  <div className="timeline-content">
-                    <h5>Fall 2025</h5>
-                    <p>No scheduled co-ops</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <CoopManagement />
           </div>
         );
 
@@ -326,19 +358,39 @@ const FacultyDashboard: React.FC = () => {
           className={`tab-button ${activeTab === "advisees" ? "active" : ""}`}
           onClick={() => setActiveTab("advisees")}
         >
-          My Advisees
+          My Advisees ({advisees.length})
         </button>
         <button
           className={`tab-button ${activeTab === "approvals" ? "active" : ""}`}
           onClick={() => setActiveTab("approvals")}
         >
-          Approvals
+          Approvals ({pendingApprovals.length})
+        </button>
+        <button
+          className={`tab-button ${activeTab === "schedules" ? "active" : ""}`}
+          onClick={() => setActiveTab("schedules")}
+        >
+          Schedule Review
+        </button>
+        <button
+          className={`tab-button ${
+            activeTab === "communication" ? "active" : ""
+          }`}
+          onClick={() => setActiveTab("communication")}
+        >
+          Communication
+        </button>
+        <button
+          className={`tab-button ${activeTab === "history" ? "active" : ""}`}
+          onClick={() => setActiveTab("history")}
+        >
+          History
         </button>
         <button
           className={`tab-button ${activeTab === "coop" ? "active" : ""}`}
           onClick={() => setActiveTab("coop")}
         >
-          Co-op
+          Co-op ({coopRequests.length})
         </button>
       </div>
 
