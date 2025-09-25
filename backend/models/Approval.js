@@ -1,6 +1,8 @@
 const { DataTypes } = require("sequelize");
 const sequelize = require("../config/database");
 
+const User = require("../models/User");
+
 const Approval = sequelize.define(
   "Approval",
   {
@@ -58,5 +60,15 @@ const Approval = sequelize.define(
     timestamps: true,
   }
 );
+
+Approval.belongsTo(User, {
+    foreignKey: 'studentId',
+    as: 'Student'
+});
+
+Approval.belongsTo(User, {
+    foreignKey: 'facultyId',
+    as: 'Faculty'
+});
 
 module.exports = Approval;
