@@ -469,3 +469,30 @@
     flex-direction: column;
   }
 }
+
+.approval-actions .approve-button {
+  background: #28a745 !important;
+  color: white !important;
+}
+
+.approval-actions .approve-button:hover:not(:disabled) {
+  background: #218838 !important;
+}
+
+.approval-actions .deny-button {
+  background: #dc3545 !important;
+  color: white !important;
+}
+
+.approval-actions .deny-button:hover:not(:disabled) {
+  background: #c82333 !important;
+}
+
+.approval-actions .info-button {
+  background: #6c757d !important;
+  color: white !important;
+}
+
+.approval-actions .info-button:hover:not(:disabled) {
+  background: #5a6268 !important;
+}

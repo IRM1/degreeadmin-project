@@ -321,3 +321,402 @@
   font-style: italic;
   text-align: center;
 }
+
+.error-message {
+  color: #e74c3c;
+  font-size: 0.9rem;
+}
+
+.user-info {
+  margin-top: 1rem;
+}
+
+.info-item {
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 0.25rem;
+}
+
+/* Add these styles to your StudentDashboard.css file */
+
+/* Programs Overview Styles */
+.programs-overview {
+  margin-bottom: 1rem;
+}
+
+.program-item {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid #e1e8ed;
+  border-radius: 6px;
+}
+
+.program-item .program-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.program-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: white;
+}
+
+.program-badge.major {
+  background-color: #e74c3c;
+}
+
+.program-badge.minor {
+  background-color: #f39c12;
+}
+
+.program-code {
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.program-name {
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.progress-section {
+  margin-top: 0.5rem;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: #666;
+  margin-bottom: 0.25rem;
+}
+
+.programs-summary {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e1e8ed;
+  font-size: 0.9rem;
+}
+
+.programs-summary p {
+  margin: 0.25rem 0;
+}
+
+/* Academic Progress Styles */
+.progress-overview {
+  text-align: center;
+}
+
+.overall-progress {
+  margin-bottom: 1.5rem;
+}
+
+.progress-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.circle-progress {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.progress-text {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.progress-details {
+  text-align: left;
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f8f9fa;
+}
+
+.detail-item:last-child {
+  border-bottom: none;
+}
+
+.detail-item .label {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.detail-item .value {
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+/* Schedule Overview Styles */
+.schedule-overview {
+  margin-bottom: 1rem;
+}
+
+.semester-preview {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid #e1e8ed;
+  border-radius: 6px;
+}
+
+.semester-preview h5 {
+  margin: 0 0 0.5rem 0;
+  color: #2c3e50;
+}
+
+.semester-stats {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 0.75rem;
+}
+
+.course-list-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.course-item-small {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  background: #f8f9fa;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+.course-code {
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.status-badge {
+  padding: 0.15rem 0.5rem;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.status-badge.planned {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.status-badge.enrolled {
+  background-color: #d5f4e6;
+  color: #27ae60;
+}
+
+.status-badge.completed {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.status-badge.pending {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.status-badge.approved {
+  background-color: #d5f4e6;
+  color: #27ae60;
+}
+
+.status-badge.denied {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.more-courses {
+  color: #666;
+  font-style: italic;
+  font-size: 0.8rem;
+}
+
+/* Activity Overview Styles */
+.activity-overview {
+  margin-bottom: 1rem;
+}
+
+.activity-item {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid #e1e8ed;
+  border-radius: 6px;
+}
+
+.activity-content {
+  flex: 1;
+}
+
+.activity-description {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.9rem;
+  color: #2c3e50;
+}
+
+.activity-meta {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.activity-date {
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.activity-summary {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e1e8ed;
+  font-size: 0.9rem;
+}
+
+.activity-summary p {
+  margin: 0.25rem 0;
+}
+
+.no-activity {
+  text-align: center;
+  padding: 1.5rem;
+  color: #666;
+}
+
+.no-activity small {
+  font-size: 0.8rem;
+  color: #999;
+}
+
+/* Quick Actions Styles */
+.quick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.action-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.action-button.primary {
+  background-color: #2c3e50;
+  color: white;
+}
+
+.action-button.primary:hover {
+  background-color: #34495e;
+}
+
+.action-button.secondary {
+  background-color: #ecf0f1;
+  color: #2c3e50;
+  border: 1px solid #bdc3c7;
+}
+
+.action-button.secondary:hover {
+  background-color: #d5dbdb;
+}
+
+/* Card Action Button */
+.card-action-btn {
+  background-color: #3498db;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: background-color 0.2s;
+}
+
+.card-action-btn:hover {
+  background-color: #2980b9;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .semester-stats {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .activity-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .program-item .program-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+}
+
+.progress-overview p {
+  font-size: 0.9rem !important;
+  font-weight: normal !important;
+  margin: 0.5rem 0 !important;
+}
+
+.progress-details p {
+  font-size: 0.9rem !important;
+  margin: 0.25rem 0 !important;
+}
+
+/* Also constrain the circular progress indicator */
+.circle-progress {
+  width: 60px !important;
+  height: 60px !important;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 0 auto;
+}
+
+.progress-text {
+  font-size: 1rem !important;
+  font-weight: 600;
+  color: #2c3e50;
+}

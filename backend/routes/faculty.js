@@ -362,7 +362,7 @@ router.post("/approvals/:id/approve", async (req, res) => {
             });
 
             if (enrollment) {
-              await enrollment.update({ status: "dropped" });
+              await enrollment.destroy(); // Actually delete the enrollment
               processResult.changes.push(
                 `Removed from ${requestData.programType}: ${requestData.programCode}`
               );

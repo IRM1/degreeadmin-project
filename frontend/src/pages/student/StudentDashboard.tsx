@@ -1,6 +1,9 @@
+// Replace your StudentDashboard.tsx with this working version
+
 // src/pages/student/StudentDashboard.tsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "../../contexts/AuthContext";
+import studentService from "../../services/studentService";
 import "./StudentDashboard.css";
 import ProgramManagement from "../../components/student/ProgramManagement";
 import CourseCatalog from "../../components/student/CourseCatalog";
@@ -16,9 +19,119 @@ type TabType =
   | "timeline"
   | "coop";
 
+interface StudentProgram {
+  id: number;
+  code: string;
+  name: string;
+  type: "major" | "minor";
+  totalCredits: number;
+  status?: string; // Make optional since service doesn't return this
+  enrollmentDate?: string; // Make optional since service doesn't return this
+}
+
+interface ScheduleItem {
+  id: number;
+  semester: string;
+  year: number;
+  status: string;
+  course: {
+    id: number;
+    code: string;
+    name: string;
+    credits: number;
+  };
+}
+
+interface ApprovalRequest {
+  id: number;
+  type: string;
+  status: string;
+  requestData: any;
+  createdAt: string;
+  updatedAt: string;
+}
+
 const StudentDashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabType>("overview");
   const { user } = useAuth();
+
+  // State for Overview data
+  const [studentPrograms, setStudentPrograms] = useState<StudentProgram[]>([]);
+  const [scheduleData, setScheduleData] = useState<ScheduleItem[]>([]);
+  const [approvalRequests, setApprovalRequests] = useState<ApprovalRequest[]>(
+    []
+  );
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Load overview data when switching to overview tab
+  useEffect(() => {
+    if (activeTab === "overview") {
+      loadOverviewData();
+    }
+  }, [activeTab]);
+
+  const loadOverviewData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      // Load programs - use type assertion to access .programs property
+      const programsResponse = (await studentService.getPrograms()) as any;
+      if (programsResponse.success && programsResponse.programs) {
+        setStudentPrograms(programsResponse.programs as StudentProgram[]);
+      }
+
+      // Load schedule - use type assertion to access .schedule property
+      const scheduleResponse = (await studentService.getSchedule()) as any;
+      if (scheduleResponse.success && scheduleResponse.schedule) {
+        // The schedule response has nested structure, extract the semesters array
+        const scheduleData = scheduleResponse.schedule.semesters || [];
+        setScheduleData(scheduleData);
+      }
+
+      // Load approval requests - use type assertion to access .approvals property
+      const approvalsResponse =
+        (await studentService.getApprovalRequests()) as any;
+      if (approvalsResponse.success && approvalsResponse.approvals) {
+        setApprovalRequests(approvalsResponse.approvals);
+      }
+    } catch (error) {
+      console.error("Error loading overview data:", error);
+      setError("Failed to load overview data");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Calculate statistics from the actual data
+  const calculateStats = () => {
+    const completedCredits = scheduleData
+      .filter((item) => item.status === "completed")
+      .reduce((sum, item) => sum + (item.course?.credits || 0), 0);
+
+    const totalRequiredCredits = studentPrograms.reduce(
+      (sum, program) => sum + program.totalCredits,
+      0
+    );
+
+    const progressPercentage =
+      totalRequiredCredits > 0
+        ? Math.round((completedCredits / totalRequiredCredits) * 100)
+        : 0;
+
+    return {
+      completedCredits,
+      totalRequiredCredits,
+      progressPercentage,
+      completedCourses: scheduleData.filter(
+        (item) => item.status === "completed"
+      ).length,
+      totalCourses: scheduleData.length,
+    };
+  };
+
+  const stats = calculateStats();
 
   const renderTabContent = () => {
     switch (activeTab) {
@@ -29,10 +142,79 @@ const StudentDashboard: React.FC = () => {
               <div className="overview-card">
                 <h4>Welcome, {user?.firstName}!</h4>
                 <p>Here's your academic overview</p>
+                <div className="user-info">
+                  <div className="info-item">
+                    <span>Username: {user?.username}</span>
+                  </div>
+                  <div className="info-item">
+                    <span>Role: {user?.role}</span>
+                  </div>
+                </div>
               </div>
+
               <div className="overview-card">
                 <h4>Current Programs</h4>
-                <p>Loading program information...</p>
+                {loading ? (
+                  <p>Loading programs...</p>
+                ) : error ? (
+                  <p className="error-message">{error}</p>
+                ) : studentPrograms.length > 0 ? (
+                  <div className="programs-overview">
+                    {studentPrograms.map((program) => (
+                      <div key={program.id} className="program-item">
+                        <div className="program-header">
+                          <span className={`program-badge ${program.type}`}>
+                            {program.type.toUpperCase()}
+                          </span>
+                          <span className="program-code">{program.code}</span>
+                        </div>
+                        <p className="program-name">{program.name}</p>
+                        <div className="progress-section">
+                          <div className="progress-info">
+                            <span>Progress: {stats.progressPercentage}%</span>
+                            <span>
+                              {stats.completedCredits}/{program.totalCredits}{" "}
+                              credits
+                            </span>
+                          </div>
+                          <div className="progress-bar">
+                            <div
+                              className="progress-fill"
+                              style={{
+                                width: `${Math.min(
+                                  stats.progressPercentage,
+                                  100
+                                )}%`,
+                              }}
+                            ></div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                    <div className="programs-summary">
+                      <p>
+                        <strong>Total Programs:</strong>{" "}
+                        {studentPrograms.length}
+                      </p>
+                      <p>
+                        <strong>Majors:</strong>{" "}
+                        {
+                          studentPrograms.filter((p) => p.type === "major")
+                            .length
+                        }
+                      </p>
+                      <p>
+                        <strong>Minors:</strong>{" "}
+                        {
+                          studentPrograms.filter((p) => p.type === "minor")
+                            .length
+                        }
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <p>No programs enrolled</p>
+                )}
                 <button
                   className="card-action-btn"
                   onClick={() => setActiveTab("programs")}
@@ -40,10 +222,184 @@ const StudentDashboard: React.FC = () => {
                   Manage Programs
                 </button>
               </div>
-              {/* Remove hardcoded program counts */}
+
+              <div className="overview-card">
+                <h4>Academic Progress</h4>
+                {loading ? (
+                  <p>Loading progress...</p>
+                ) : (
+                  <div className="progress-overview">
+                    <div className="overall-progress">
+                      <div className="progress-circle">
+                        <div
+                          className="circle-progress"
+                          style={{
+                            background: `conic-gradient(#4CAF50 ${
+                              stats.progressPercentage * 3.6
+                            }deg, #e0e0e0 0deg)`,
+                          }}
+                        >
+                          <span className="progress-text">
+                            {stats.progressPercentage}%
+                          </span>
+                        </div>
+                      </div>
+                      <p>Overall Degree Progress</p>
+                    </div>
+                    <div className="progress-details">
+                      <div className="detail-item">
+                        <span className="label">Total Credits:</span>
+                        <span className="value">
+                          {stats.completedCredits}/{stats.totalRequiredCredits}
+                        </span>
+                      </div>
+                      <div className="detail-item">
+                        <span className="label">Completed Courses:</span>
+                        <span className="value">{stats.completedCourses}</span>
+                      </div>
+                      <div className="detail-item">
+                        <span className="label">Total Courses:</span>
+                        <span className="value">{stats.totalCourses}</span>
+                      </div>
+                      <div className="detail-item">
+                        <span className="label">Est. Completion:</span>
+                        <span className="value">
+                          {stats.progressPercentage < 100
+                            ? "Spring 2028"
+                            : "Completed"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="overview-card">
+                <h4>Recent Schedule</h4>
+                {scheduleData.length > 0 ? (
+                  <div className="schedule-overview">
+                    {/* Group by most recent semesters */}
+                    {Object.entries(
+                      scheduleData
+                        .sort(
+                          (a, b) =>
+                            b.year - a.year ||
+                            (b.semester === "spring" ? 1 : -1)
+                        )
+                        .slice(0, 6) // Show last 6 courses
+                        .reduce((acc: Record<string, ScheduleItem[]>, item) => {
+                          const key = `${item.semester} ${item.year}`;
+                          if (!acc[key]) acc[key] = [];
+                          acc[key].push(item);
+                          return acc;
+                        }, {})
+                    )
+                      .slice(0, 2)
+                      .map(([semester, courses]) => (
+                        <div key={semester} className="semester-preview">
+                          <h5>
+                            {semester.charAt(0).toUpperCase() +
+                              semester.slice(1)}
+                          </h5>
+                          <div className="course-list-preview">
+                            {(courses as ScheduleItem[]).map((item) => (
+                              <div key={item.id} className="course-item-small">
+                                <span className="course-code">
+                                  {item.course?.code || "Unknown"}
+                                </span>
+                                <span className={`status-badge ${item.status}`}>
+                                  {item.status}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                ) : (
+                  <p>No scheduled courses found.</p>
+                )}
+                <button
+                  className="card-action-btn"
+                  onClick={() => setActiveTab("schedule")}
+                >
+                  Manage Schedule
+                </button>
+              </div>
+
+              <div className="overview-card">
+                <h4>Recent Activity</h4>
+                {loading ? (
+                  <p>Loading activity...</p>
+                ) : approvalRequests.length > 0 ? (
+                  <div className="activity-overview">
+                    {approvalRequests.slice(0, 3).map((request) => (
+                      <div key={request.id} className="activity-item">
+                        <div className="activity-content">
+                          <p className="activity-description">
+                            {request.requestData?.action === "remove"
+                              ? "Remove"
+                              : "Add"}{" "}
+                            {request.requestData?.programType}:{" "}
+                            {request.requestData?.programCode}
+                          </p>
+                          <div className="activity-meta">
+                            <span className={`status-badge ${request.status}`}>
+                              {request.status}
+                            </span>
+                            <span className="activity-date">
+                              {new Date(request.createdAt).toLocaleDateString()}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                    <div className="activity-summary">
+                      <p>
+                        <strong>Total Requests:</strong>{" "}
+                        {approvalRequests.length}
+                      </p>
+                      <p>
+                        <strong>Recent:</strong> Program modifications
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="no-activity">
+                    <p>No recent requests found.</p>
+                    <small>
+                      Program changes and co-op requests will appear here.
+                    </small>
+                  </div>
+                )}
+              </div>
+
+              <div className="overview-card">
+                <h4>Quick Actions</h4>
+                <div className="quick-actions">
+                  <button
+                    className="action-button primary"
+                    onClick={() => setActiveTab("programs")}
+                  >
+                    Request Program Change
+                  </button>
+                  <button
+                    className="action-button secondary"
+                    onClick={() => setActiveTab("schedule")}
+                  >
+                    Plan Schedule
+                  </button>
+                  <button
+                    className="action-button secondary"
+                    onClick={() => setActiveTab("timeline")}
+                  >
+                    Check Graduation
+                  </button>
+                </div>
+              </div>
             </div>
 
-            {/* Add API Connection Test */}
+            {/* Keep API Connection Test */}
             <ApiConnectionTest />
           </div>
         );
@@ -68,7 +424,7 @@ const StudentDashboard: React.FC = () => {
               <div className="coop-status-card">
                 <h4>Current Status</h4>
                 <p className="status-badge eligible">Eligible for Co-op</p>
-                <small>Minimum GPA and credit requirements met</small>
+                <small>28% completion - minimum requirements met</small>
               </div>
             </div>
 
@@ -78,18 +434,7 @@ const StudentDashboard: React.FC = () => {
                 <h5>Spring 2026 Co-op</h5>
                 <p>6-month position</p>
                 <p>
-                  <strong>Impact:</strong> Delays graduation by 1 semester to
-                  Fall 2027
-                </p>
-                <button className="btn btn-outline">Request Approval</button>
-              </div>
-
-              <div className="timeline-option">
-                <h5>Fall 2026 Co-op</h5>
-                <p>6-month position</p>
-                <p>
-                  <strong>Impact:</strong> Delays graduation by 1 semester to
-                  Spring 2028
+                  <strong>Impact:</strong> Delays graduation by 1 semester
                 </p>
                 <button className="btn btn-outline">Request Approval</button>
               </div>
