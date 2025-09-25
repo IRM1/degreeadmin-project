@@ -10,21 +10,30 @@ export interface SystemUser extends User {
 }
 
 export interface SystemOverview {
-    userCount: {
-        total: number;
-        students: number;
-        faculty: number;
-        admins: number;
-    };
-    programCount: number;
-    courseCount: number;
-    pendingApprovals: number;
-    recentActivity: Array<{
-        type: string;
-        description: string;
+    overview: {
         timestamp: string;
-        user?: string;
-    }>;
+        systemHealth: {
+            readinessScore: number;
+            status: string;
+            databaseConnected: boolean;
+        };
+        userStatistics: {
+            total: number;
+            students: number;
+            faculty: number;
+            admins: number;
+        };
+        systemMetrics: {
+            totalPrograms: number;
+            totalCourses: number;
+            totalApprovals: number;
+            pendingApprovals: number;
+        };
+        recommendations: Array<{
+            priority: string;
+            message: string;
+        }>;
+    };
 }
 
 export interface AdvisorAssignment {
@@ -41,14 +50,42 @@ export interface AdvisorAssignment {
     maxAdvisees?: number;
 }
 
+export interface AdminUsersResponse {
+    success: boolean;
+    users: SystemUser[];
+    summary: {
+        totalUsers: number;
+        roleBreakdown: {
+            students: number;
+            faculty: number;
+            admins: number;
+        };
+        advisorStats: {
+            facultyWithAdvisees: number;
+            studentsWithAdvisors: number;
+            unassignedStudents: number;
+        };
+        systemHealth: {
+            activePrograms: number;
+            totalApprovals: number;
+        };
+    };
+    filters: {
+        role: string;
+        includeDeleted: boolean;
+    };
+}
+
+
 class AdminService {
     async getSystemOverview(): Promise<ApiResponse<SystemOverview>> {
         return apiService.get('/admin/overview');
     }
 
-    async getAllUsers(): Promise<ApiResponse<SystemUser[]>> {
-        return apiService.get('/admin/users');
+    async getAllUsers(): Promise<AdminUsersResponse> {
+        return apiService.get('/admin/users') as Promise<AdminUsersResponse>;
     }
+
 
     async createUser(userData: {
         username: string;
@@ -77,13 +114,20 @@ class AdminService {
     async assignStudentToFaculty(studentId: number, facultyId: number): Promise<ApiResponse> {
         return apiService.post('/admin/assignments', {
             studentId,
-            facultyId
+            facultyId,
+            action: 'assign'  // Your backend expects this field
         });
     }
 
+
     async removeStudentAssignment(studentId: number): Promise<ApiResponse> {
-        return apiService.delete(`/admin/assignments/${studentId}`);
+        return apiService.post('/admin/assignments', {
+            studentId,
+            facultyId: null,  // Or undefined
+            action: 'remove'  // Your backend expects this field
+        });
     }
+
 
     async getApprovalHistory(): Promise<ApiResponse> {
         return apiService.get('/approvals/history');
@@ -94,4 +138,5 @@ class AdminService {
     }
 }
 
-export default new AdminService();
+const adminService = new AdminService();
+export default adminService;

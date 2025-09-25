@@ -1,0 +1,421 @@
+.demo-preparation {
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.demo-header {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.demo-header h3 {
+  margin: 0 0 8px 0;
+  color: #2c3e50;
+  font-size: 1.8rem;
+}
+
+.demo-header p {
+  margin: 0;
+  color: #666;
+  font-size: 1.1rem;
+}
+
+.demo-content {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.scenarios-sidebar {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  height: fit-content;
+  position: sticky;
+  top: 20px;
+}
+
+.scenarios-sidebar h4 {
+  margin: 0 0 16px 0;
+  color: #2c3e50;
+  font-size: 1.2rem;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e9ecef;
+}
+
+.scenario-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scenario-card {
+  padding: 12px;
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.scenario-card:hover {
+  border-color: #3498db;
+  background: #f8f9fa;
+}
+
+.scenario-card.selected {
+  border-color: #3498db;
+  background: #e3f2fd;
+  box-shadow: 0 2px 4px rgba(52, 152, 219, 0.2);
+}
+
+.scenario-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 6px;
+}
+
+.scenario-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.scenario-duration {
+  font-size: 11px;
+  color: #666;
+}
+
+.scenario-role {
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.scenario-role.student {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.scenario-role.faculty {
+  background: #e8f5e8;
+  color: #388e3c;
+}
+
+.scenario-role.admin {
+  background: #ffebee;
+  color: #d32f2f;
+}
+
+.scenario-details {
+  background: white;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.selected-scenario {
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.scenario-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.scenario-header h4 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 1.3rem;
+}
+
+.scenario-badges {
+  display: flex;
+  gap: 8px;
+}
+
+.duration-badge {
+  padding: 4px 8px;
+  background: #f8f9fa;
+  color: #666;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.role-badge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.role-badge.Student {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.role-badge.Faculty {
+  background: #e8f5e8;
+  color: #388e3c;
+}
+
+.role-badge.Admin {
+  background: #ffebee;
+  color: #d32f2f;
+}
+
+.scenario-description {
+  margin-bottom: 24px;
+}
+
+.scenario-description p {
+  margin: 0;
+  color: #666;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.demo-steps {
+  margin-bottom: 24px;
+}
+
+.demo-steps h5 {
+  margin: 0 0 12px 0;
+  color: #2c3e50;
+  font-size: 1.1rem;
+}
+
+.steps-list {
+  padding-left: 20px;
+  margin: 0;
+}
+
+.step-item {
+  margin-bottom: 8px;
+  color: #555;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.demo-highlights h5 {
+  margin: 0 0 12px 0;
+  color: #2c3e50;
+  font-size: 1.1rem;
+}
+
+.highlights-list {
+  padding-left: 20px;
+  margin: 0;
+}
+
+.highlight-item {
+  margin-bottom: 6px;
+  color: #27ae60;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.no-selection {
+  text-align: center;
+  padding: 60px 20px;
+  color: #999;
+  font-style: italic;
+}
+
+.test-data-section {
+  background: white;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.test-data-section h4 {
+  margin: 0 0 20px 0;
+  color: #2c3e50;
+  font-size: 1.3rem;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e9ecef;
+}
+
+.data-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 20px;
+}
+
+.data-card {
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.data-card h5 {
+  margin: 0;
+  padding: 12px 16px;
+  background: #f8f9fa;
+  color: #2c3e50;
+  font-size: 1rem;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.data-table {
+  padding: 8px;
+}
+
+.data-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px;
+  border-bottom: 1px solid #f1f3f4;
+}
+
+.data-row:last-child {
+  border-bottom: none;
+}
+
+.user-info,
+.program-info,
+.stat-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.user-info strong,
+.program-info strong,
+.stat-info strong {
+  color: #2c3e50;
+  font-size: 14px;
+}
+
+.user-info code {
+  font-family: monospace;
+  background: #f1f3f4;
+  padding: 1px 4px;
+  border-radius: 2px;
+  font-size: 11px;
+  color: #d63384;
+}
+
+.program-info span,
+.stat-info span {
+  color: #666;
+  font-size: 12px;
+}
+
+.user-details,
+.program-details,
+.stat-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.role-indicator {
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.role-indicator.student {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.role-indicator.faculty {
+  background: #e8f5e8;
+  color: #388e3c;
+}
+
+.role-indicator.admin {
+  background: #ffebee;
+  color: #d32f2f;
+}
+
+.type-indicator {
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.type-indicator.major {
+  background: #e8f5e8;
+  color: #388e3c;
+}
+
+.type-indicator.minor {
+  background: #fff3e0;
+  color: #f57c00;
+}
+
+.user-meta,
+.program-meta,
+.stat-detail {
+  font-size: 11px;
+  color: #999;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .demo-content {
+    grid-template-columns: 1fr;
+  }
+
+  .scenarios-sidebar {
+    position: static;
+  }
+
+  .data-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .demo-preparation {
+    padding: 16px;
+  }
+
+  .scenario-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .data-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .user-details,
+  .program-details,
+  .stat-details {
+    align-items: stretch;
+  }
+}

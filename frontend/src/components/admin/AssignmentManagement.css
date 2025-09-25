@@ -1,0 +1,406 @@
+.assignment-management {
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.assignment-header {
+  margin-bottom: 24px;
+}
+
+.assignment-header h3 {
+  margin: 0 0 12px 0;
+  color: #2c3e50;
+  font-size: 1.5rem;
+}
+
+.assignment-summary {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.summary-item {
+  color: #666;
+  font-size: 14px;
+}
+
+.summary-item strong {
+  color: #2c3e50;
+  font-size: 16px;
+}
+
+.assignments-container {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.faculty-assignments h4,
+.unassigned-students h4 {
+  margin: 0 0 16px 0;
+  color: #2c3e50;
+  font-size: 1.2rem;
+}
+
+.assignments-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 16px;
+}
+
+.assignment-card {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-left: 4px solid #3498db;
+}
+
+.assignment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.faculty-info h5 {
+  margin: 0 0 4px 0;
+  color: #2c3e50;
+  font-size: 1.1rem;
+}
+
+.faculty-username {
+  color: #666;
+  font-size: 12px;
+  font-family: monospace;
+  background: #f1f3f4;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.capacity-indicator {
+  text-align: right;
+}
+
+.capacity {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.capacity.available {
+  background: #d5f4e6;
+  color: #27ae60;
+}
+
+.capacity.full {
+  background: #ffebee;
+  color: #e74c3c;
+}
+
+.advisees-section {
+  margin-bottom: 16px;
+}
+
+.advisees-header {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #2c3e50;
+}
+
+.advisees-list {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.advisee-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #f8f9fa;
+}
+
+.advisee-item:last-child {
+  border-bottom: none;
+}
+
+.advisee-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.advisee-name {
+  font-weight: 500;
+  color: #2c3e50;
+  font-size: 14px;
+}
+
+.advisee-username {
+  color: #666;
+  font-size: 12px;
+}
+
+.no-advisees {
+  color: #999;
+  font-style: italic;
+  text-align: center;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 4px;
+}
+
+.assignment-actions {
+  margin-top: 16px;
+}
+
+.assignment-actions .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.unassigned-students {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  height: fit-content;
+  position: sticky;
+  top: 20px;
+}
+
+.unassigned-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.unassigned-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f8f9fa;
+}
+
+.unassigned-item:last-child {
+  border-bottom: none;
+}
+
+.student-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.student-name {
+  font-weight: 500;
+  color: #2c3e50;
+  font-size: 14px;
+}
+
+.student-username {
+  color: #666;
+  font-size: 12px;
+}
+
+.student-email {
+  color: #3498db;
+  font-size: 11px;
+}
+
+.empty-state {
+  color: #999;
+  font-style: italic;
+  text-align: center;
+  padding: 24px;
+  background: #f8f9fa;
+  border-radius: 4px;
+}
+
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+}
+
+.error-message {
+  background: #f8d7da;
+  color: #721c24;
+  padding: 12px 16px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  border: 1px solid #f5c6cb;
+}
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-content h4 {
+  margin: 0 0 16px 0;
+  color: #2c3e50;
+}
+
+.student-selection,
+.faculty-selection {
+  margin-bottom: 20px;
+}
+
+.selectable-student,
+.selectable-faculty {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid #e9ecef;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+.selectable-student:hover,
+.selectable-faculty:hover {
+  background: #f8f9fa;
+}
+
+.faculty-option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.capacity-info {
+  font-size: 12px;
+  color: #666;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e9ecef;
+}
+
+/* Button Styles */
+.btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: #3498db;
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #2980b9;
+}
+
+.btn-secondary {
+  background: #6c757d;
+  color: white;
+}
+
+.btn-secondary:hover {
+  background: #5a6268;
+}
+
+.btn-danger {
+  background: #e74c3c;
+  color: white;
+}
+
+.btn-danger:hover {
+  background: #c0392b;
+}
+
+.btn-sm {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .assignments-container {
+    grid-template-columns: 1fr;
+  }
+
+  .unassigned-students {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .assignment-management {
+    padding: 16px;
+  }
+
+  .assignment-summary {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .assignments-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .assignment-card {
+    padding: 16px;
+  }
+
+  .advisee-item,
+  .unassigned-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .selectable-student,
+  .selectable-faculty {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+}
