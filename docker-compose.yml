@@ -1,0 +1,67 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: degreeadmin_postgres_new  # Changed from degreeadmin_postgres
+    environment:
+      POSTGRES_DB: degreeadmin_docker
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: docker_password_2024
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    networks:
+      - degreeadmin_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d degreeadmin_docker"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: degreeadmin_backend_new  # Changed from degreeadmin_backend
+    environment:
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: degreeadmin_docker
+      DB_USER: postgres
+      DB_PASSWORD: docker_password_2024
+      JWT_SECRET: docker_jwt_secret_very_long_and_secure_key_for_production_2024
+      PORT: 5000
+    ports:
+      - "3001:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - degreeadmin_network
+    volumes:
+      - ./backend/test-reports:/app/test-reports
+    command: ["npm", "start"]
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_API_URL: http://localhost:3001/api
+    container_name: degreeadmin_frontend_new  # Changed from degreeadmin_frontend
+    ports:
+      - "3002:80"
+    depends_on:
+      - backend
+    networks:
+      - degreeadmin_network
+
+volumes:
+  postgres_data:
+
+networks:
+  degreeadmin_network:
+    driver: bridge

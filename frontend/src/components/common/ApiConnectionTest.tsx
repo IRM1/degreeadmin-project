@@ -89,7 +89,12 @@ const ApiConnectionTest: React.FC = () => {
 
     // Test 3: Backend Server Status
     try {
-      const response = await fetch("http://localhost:5000/health");
+      // Use the same API base URL but remove '/api' for health endpoint
+      const baseUrl =
+        process.env.REACT_APP_API_URL || "http://localhost:5000/api";
+      const healthUrl = baseUrl.replace("/api", "/health");
+
+      const response = await fetch(healthUrl);
       const data = await response.json();
       setTestResults((prev) => ({
         ...prev,
@@ -101,11 +106,15 @@ const ApiConnectionTest: React.FC = () => {
         },
       }));
     } catch (error) {
+      const baseUrl =
+        process.env.REACT_APP_API_URL || "http://localhost:5000/api";
+      const healthUrl = baseUrl.replace("/api", "/health");
+
       setTestResults((prev) => ({
         ...prev,
         backend: {
           status: "error",
-          message: "Backend server not reachable at http://localhost:5000",
+          message: `Backend server not reachable at ${healthUrl}`,
         },
       }));
     }
