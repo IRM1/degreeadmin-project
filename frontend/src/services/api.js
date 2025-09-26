@@ -28,7 +28,7 @@ const detectApiUrl = () => {
 
 // Configuration from environment detection
 const API_BASE_URL = detectApiUrl();
-const USE_MOCK_DATA = process.env.REACT_APP_USE_MOCK === "true";
+const USE_MOCK_DATA = process.env.REACT_APP_USE_MOCK === "false";
 const DEBUG_MODE = process.env.REACT_APP_DEBUG_MODE === "true" || true;
 const ENVIRONMENT = process.env.REACT_APP_ENVIRONMENT || "development";
 
