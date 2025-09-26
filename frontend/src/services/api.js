@@ -1,10 +1,35 @@
 import axios from "axios";
 
-// Configuration from environment variables
-const API_BASE_URL =
-  process.env.REACT_APP_API_URL || "http://localhost:3001/api";
-const USE_MOCK_DATA = process.env.REACT_APP_USE_MOCK === "false"; // changed from true to false
-const DEBUG_MODE = process.env.REACT_APP_DEBUG_MODE === "true" || true; // Default to debug on
+// Smart environment detection
+const detectApiUrl = () => {
+  const hostname = window.location.hostname;
+  const port = window.location.port;
+  const isDevelopment = process.env.NODE_ENV === "development";
+
+  console.log(
+    `Environment detection: ${hostname}:${port}, NODE_ENV: ${process.env.NODE_ENV}`
+  );
+
+  // Docker container (nginx serving React build)
+  if (port === "3000" && !isDevelopment) {
+    console.log("Detected: Docker environment - using nginx proxy");
+    return "/api";
+  }
+
+  // Local React development server
+  if (port === "3000" && isDevelopment) {
+    console.log("Detected: Local development - connecting directly to backend");
+    return "http://localhost:3001/api";
+  }
+
+  // Fallback to environment variable
+  return process.env.REACT_APP_API_URL || "http://localhost:3001/api";
+};
+
+// Configuration from environment detection
+const API_BASE_URL = detectApiUrl();
+const USE_MOCK_DATA = process.env.REACT_APP_USE_MOCK === "true";
+const DEBUG_MODE = process.env.REACT_APP_DEBUG_MODE === "true" || true;
 const ENVIRONMENT = process.env.REACT_APP_ENVIRONMENT || "development";
 
 // Debug logging utility
@@ -20,6 +45,9 @@ debugLog("API Service Configuration", {
   USE_MOCK_DATA,
   DEBUG_MODE,
   ENVIRONMENT,
+  hostname: window.location.hostname,
+  port: window.location.port,
+  NODE_ENV: process.env.NODE_ENV,
 });
 
 // Create axios instance
@@ -191,6 +219,30 @@ const MOCK_DATA = {
       semesterOffered: ["Fall", "Spring"],
       programId: 3,
     },
+    {
+      id: 6,
+      code: "CS4999",
+      name: "Senior Capstone Project",
+      credits: 3,
+      description: "Final project demonstrating mastery of computer science concepts",
+      prerequisites: [
+        { courseId: 4, courseCode: "CS2400", minimumGrade: "C" },
+      ],
+      semesterOffered: ["Fall"],
+      programId: 1,
+    },
+    {
+      id: 7,
+      code: "MTH3300",
+      name: "Statistics",
+      credits: 3,
+      description: "Introduction to statistical analysis and probability",
+      prerequisites: [
+        { courseId: 3, courseCode: "MTH2300", minimumGrade: "C" },
+      ],
+      semesterOffered: ["Spring"],
+      programId: 4,
+    },
   ],
   programs: [
     {
@@ -298,9 +350,27 @@ class ApiService {
 
     try {
       const response = await apiClient.get("/auth/verify");
-      return response.data.user;
+      return response.data.data.user;
     } catch (error) {
       return null;
+    }
+  }
+
+  static async getCurrentUser() {
+    if (USE_MOCK_DATA) {
+      const token = localStorage.getItem("authToken");
+      if (token && token.startsWith("mock-jwt-token")) {
+        const userType = token.split("-")[3]; // Extract user type from token
+        return MOCK_DATA.users[userType] || null;
+      }
+      return null;
+    }
+
+    try {
+      const response = await apiClient.get("/auth/verify");
+      return response.data.data.user;
+    } catch (error) {
+      throw error.response?.data?.message || "Failed to get current user";
     }
   }
 
@@ -341,7 +411,7 @@ class ApiService {
 
     try {
       const response = await apiClient.get("/student/courses", {
-          params: filters
+        params: filters,
       });
       return response.data;
     } catch (error) {
@@ -420,6 +490,65 @@ class ApiService {
       return response.data;
     } catch (error) {
       throw error.response?.data?.error || "Failed to fetch admin dashboard";
+    }
+  }
+
+  // Co-op API methods
+  static async getCoopRequests(filters = {}) {
+    if (USE_MOCK_DATA) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return {
+        requests: [],
+        pagination: { total: 0, page: 1, limit: 10, totalPages: 0 }
+      };
+    }
+
+    try {
+      const response = await apiClient.get("/coop/requests", {
+        params: filters,
+      });
+      return response.data.data;
+    } catch (error) {
+      throw error.response?.data?.error || "Failed to fetch co-op requests";
+    }
+  }
+
+  static async analyzeCoopImpact(studentId, proposedSemesters, options = {}) {
+    if (USE_MOCK_DATA) {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      return {
+        impact: { graduationDelay: 1 },
+        feasible: false,
+        riskAssessment: { level: 'medium' }
+      };
+    }
+
+    try {
+      const response = await apiClient.post("/coop/analyze-impact", {
+        studentId,
+        proposedSemesters,
+        options
+      });
+      return response.data.data;
+    } catch (error) {
+      throw error.response?.data?.error || "Failed to analyze co-op impact";
+    }
+  }
+
+  static async createCoopRequest(requestData) {
+    if (USE_MOCK_DATA) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return {
+        request: { id: 1, ...requestData, status: 'draft' },
+        impactAnalysis: { impact: { graduationDelay: 1 }, feasible: false }
+      };
+    }
+
+    try {
+      const response = await apiClient.post("/coop/requests", requestData);
+      return response.data.data;
+    } catch (error) {
+      throw error.response?.data?.error || "Failed to create co-op request";
     }
   }
 

@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16
+    container_name: degreeadmin_db
+    environment:
+      POSTGRES_DB: degreeadmin
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: degreeadmin_backend
+    environment:
+      DB_NAME: degreeadmin
+      DB_USER: postgres
+      DB_PASSWORD: password123
+      DB_HOST: db
+      DB_PORT: 5432
+      PORT: 3001
+      NODE_ENV: development
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        - REACT_APP_API_URL=/api
+        - REACT_APP_USE_MOCK=false
+    container_name: degreeadmin_frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

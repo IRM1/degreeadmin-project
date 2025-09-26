@@ -1,0 +1,59 @@
+name: Code Quality
+
+on:
+  push:
+    branches: [lead/docker-development]
+  pull_request:
+    branches: [lead/docker-development]
+
+jobs:
+  Code-Quality-Frontend:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+          # Remove cache configuration that's causing issues
+
+      - name: Install frontend dependencies
+        run: |
+          cd frontend
+          npm install  # Use npm install instead of npm ci
+
+      - name: Run frontend linting (if configured)
+        run: |
+          cd frontend
+          if [ -f "package.json" ] && grep -q "lint" package.json; then
+            npm run lint
+          else
+            echo "No linting configured, skipping"
+          fi
+
+  Code-Quality-Backend:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Install backend dependencies
+        run: |
+          cd backend
+          npm install  # Use npm install instead of npm ci
+
+      - name: Run backend linting (if configured)
+        run: |
+          cd backend
+          if [ -f "package.json" ] && grep -q "lint" package.json; then
+            npm run lint
+          else
+            echo "No linting configured, skipping"
+          fi

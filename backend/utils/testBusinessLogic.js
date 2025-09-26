@@ -25,19 +25,23 @@ async function testPrerequisiteValidation() {
     console.log(`Testing prerequisites for: ${course.code} - ${course.name}`);
 
     // Test with empty completed courses (should show missing prerequisites)
-    const emptyResult = await BusinessLogic.validatePrerequisites(courseId, []);
+    const emptyResult = await BusinessLogic.validatePrerequisites(
+      course.code,
+      []
+    );
     console.log("Empty completed courses:", emptyResult);
 
     // Test with mock completed courses that include the prerequisite
     const completedCourses = [
-      { courseId: prerequisite.prerequisiteId, grade: "B" },
-      { courseId: 999, grade: "A" }, // Non-existent course
+      { code: "MTH2300", grade: "B" }, // Use actual course codes
+      { code: "CS1180", grade: "A" },
     ];
 
     const mockResult = await BusinessLogic.validatePrerequisites(
-      courseId,
+      course.code,
       completedCourses
     );
+
     console.log("With mock completed courses:", mockResult);
   } catch (error) {
     console.error("Test error:", error);

@@ -1,0 +1,38 @@
+name: Docker Build
+
+on:
+  push:
+    branches: [lead/docker-development]
+  pull_request:
+    branches: [lead/docker-development]
+
+jobs:
+  Docker-Build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Docker Compose
+        run: |
+          sudo curl -L "https://github.com/docker/compose/releases/download/v2.20.0/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+          sudo chmod +x /usr/local/bin/docker-compose
+
+      - name: Build Docker containers
+        run: |
+          docker-compose build
+
+      - name: Test Docker stack
+        run: |
+          docker-compose up -d
+          sleep 30
+
+          # Test health endpoint
+          curl -f http://localhost:3000/api/health || exit 1
+
+          # Test frontend loads
+          curl -f http://localhost:3000 || exit 1
+
+      - name: Cleanup
+        run: |
+          docker-compose down -v

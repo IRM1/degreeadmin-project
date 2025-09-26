@@ -1,0 +1,177 @@
+{
+  "total": 20,
+  "passed": 18,
+  "failed": 2,
+  "categories": {
+    "Database": {
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "Connection Test",
+          "status": "PASSED",
+          "result": true,
+          "time": "2025-09-16T02:08:11.129Z"
+        },
+        {
+          "name": "Table Count Verification",
+          "status": "PASSED",
+          "result": true,
+          "time": "2025-09-16T02:08:11.136Z"
+        }
+      ]
+    },
+    "Auth": {
+      "passed": 6,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "Valid Username Format",
+          "status": "PASSED",
+          "time": "2025-09-16T02:08:11.136Z"
+        },
+        {
+          "name": "Valid Password Format",
+          "status": "PASSED",
+          "time": "2025-09-16T02:08:11.136Z"
+        },
+        {
+          "name": "Invalid Username - Too Short",
+          "status": "PASSED",
+          "time": "2025-09-16T02:08:11.136Z"
+        },
+        {
+          "name": "Invalid Username - Contains Numbers",
+          "status": "PASSED",
+          "time": "2025-09-16T02:08:11.136Z"
+        },
+        {
+          "name": "Invalid Password - No Uppercase",
+          "status": "PASSED",
+          "time": "2025-09-16T02:08:11.136Z"
+        },
+        {
+          "name": "Invalid Password - No Symbol",
+          "status": "PASSED",
+          "time": "2025-09-16T02:08:11.136Z"
+        }
+      ]
+    },
+    "Schema": {
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "Users Table Structure",
+          "status": "PASSED",
+          "result": true,
+          "time": "2025-09-16T02:08:11.144Z"
+        },
+        {
+          "name": "Courses Table Structure",
+          "status": "PASSED",
+          "result": true,
+          "time": "2025-09-16T02:08:11.146Z"
+        }
+      ]
+    },
+    "Data": {
+      "passed": 2,
+      "failed": 1,
+      "tests": [
+        {
+          "name": "User Role Validation",
+          "status": "FAILED",
+          "error": "Invalid role found: admin",
+          "time": "2025-09-16T02:08:11.148Z"
+        },
+        {
+          "name": "Program Type Validation",
+          "status": "PASSED",
+          "result": true,
+          "time": "2025-09-16T02:08:11.149Z"
+        },
+        {
+          "name": "Course Credit Range",
+          "status": "PASSED",
+          "result": true,
+          "time": "2025-09-16T02:08:11.151Z"
+        }
+      ]
+    },
+    "Relations": {
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "Prerequisites Reference Valid Courses",
+          "status": "PASSED",
+          "result": true,
+          "time": "2025-09-16T02:08:11.152Z"
+        },
+        {
+          "name": "Schedules Reference Valid Students",
+          "status": "PASSED",
+          "result": true,
+          "time": "2025-09-16T02:08:11.153Z"
+        }
+      ]
+    },
+    "BusinessLogic": {
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "Prerequisite Validation - No Prerequisites",
+          "status": "PASSED",
+          "result": true,
+          "time": "2025-09-16T02:08:11.157Z"
+        },
+        {
+          "name": "Grade Comparison Logic",
+          "status": "PASSED",
+          "result": true,
+          "time": "2025-09-16T02:08:11.157Z"
+        }
+      ]
+    },
+    "Performance": {
+      "passed": 1,
+      "failed": 1,
+      "tests": [
+        {
+          "name": "Database Query Response Time",
+          "status": "PASSED",
+          "result": {
+            "elapsed": "0ms"
+          },
+          "time": "2025-09-16T02:08:11.157Z"
+        },
+        {
+          "name": "Complex Join Query",
+          "status": "FAILED",
+          "error": "relation \"userPrograms\" does not exist",
+          "time": "2025-09-16T02:08:11.160Z"
+        }
+      ]
+    },
+    "Statistics": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "System Data Summary",
+          "status": "PASSED",
+          "result": {
+            "users": "10",
+            "courses": "52",
+            "programs": "4",
+            "schedules": "0",
+            "prerequisites": "52"
+          },
+          "time": "2025-09-16T02:08:11.161Z"
+        }
+      ]
+    }
+  }
+}

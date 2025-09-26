@@ -26,6 +26,8 @@ app.use('/api/student', require('./routes/student'));
 app.use('/api/faculty', require('./routes/faculty'));
 // Admin Route
 app.use('/api/admin', require('./routes/admin'));
+// Co-op Routes
+app.use('/api/coop', require('./routes/coopRoutes'));
 // Course Route TODO: Get this working later, finish Student first, move onto other two next
 // app.use('/api/courses', require('./routes/courses'));
 
