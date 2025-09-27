@@ -74,28 +74,25 @@ docker-compose --version
 
 ### Repository Setup
 
-#### Step 1: Clone the Repository
+#### Step 1: Clone the Repository and Switch to Docker Branch
 ```bash
-# Clone the project
-git clone https://github.com/Luximo/degreeadmin-project.git
+# Clone the project and checkout the Docker implementation branch
+git clone -b feature/solo-auth-system https://github.com/Luximo/degreeadmin-project.git
 
 # Navigate to project directory
 cd degreeadmin-project
+
+# Verify you're on the correct branch
+git branch
+# Should show: * feature/solo-auth-system
 
 # Verify you're in the correct directory
 ls -la
 # You should see: docker-compose.yml, backend/, frontend/, database/
 ```
 
-#### Step 2: Switch to Docker Branch
+#### Step 2: Verify Docker Files
 ```bash
-# Checkout the Docker implementation branch
-git checkout feature/solo-auth-system
-
-# Verify branch
-git branch
-# Should show: * feature/solo-auth-system
-
 # Verify Docker files exist
 ls -la
 # Should include: docker-compose.yml, .dockerignore
@@ -103,6 +100,8 @@ ls backend/
 # Should include: Dockerfile
 ls frontend/
 # Should include: Dockerfile, nginx.conf
+ls database/
+# Should include: export-local-db.sh, init/
 ```
 
 ### Docker Deployment Process
