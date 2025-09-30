@@ -130,17 +130,28 @@ export const CoopManagement: React.FC = () => {
 
       const response = await facultyService.processCoopRequest(
         selectedRequest.id,
-        backendDecision as "approve" | "deny", // Type assertion for now
+        backendDecision as "approve" | "deny",
         enhancedComments
       );
 
       if (response.success) {
+        // Close modal first
         setShowDecisionModal(false);
         setSelectedRequest(null);
-        loadCoopRequests();
+
+        // Show success message
+        alert(`Co-op request ${backendDecision}d successfully!`);
+
+        // Reload the co-op requests to refresh the list
+        await loadCoopRequests();
+      } else {
+        alert(
+          `Failed to process decision: ${response.message || "Unknown error"}`
+        );
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error processing co-op decision:", error);
+      alert(`Error: ${error.message || "Failed to process decision"}`);
     } finally {
       setProcessing(false);
     }
@@ -188,13 +199,16 @@ export const CoopManagement: React.FC = () => {
   };
 
   const filteredRequests = coopRequests.filter((request) => {
+    const readiness = getReadinessStatus(request);
+
     switch (filter) {
       case "high_impact":
         return request.timelineImpact.graduationDelay > 1;
       case "ready":
-        return getReadinessStatus(request) === "ready";
+        return readiness === "ready";
       case "not_ready":
-        return getReadinessStatus(request) === "not-ready";
+        // Include BOTH not-ready and conditionally-ready
+        return readiness === "conditionally-ready" || readiness === "not-ready";
       default:
         return true;
     }

@@ -14,6 +14,7 @@ import { ApprovalHistory } from "../../components/faculty/ApprovalHistory";
 import { ScheduleReview } from "../../components/faculty/ScheduleReview";
 import { CoopManagement } from "../../components/faculty/CoopManagement";
 import { CommunicationDashboard } from "../../components/faculty/CommunicationDashboard";
+import { ProgramCourseEditor } from "../../components/faculty/ProgramCourseEditor";
 import "./FacultyDashboard.css";
 
 type TabType =
@@ -23,7 +24,8 @@ type TabType =
   | "schedules"
   | "communication"
   | "history"
-  | "coop";
+  | "coop"
+  | "programs";
 
 const FacultyDashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabType>("overview");
@@ -335,6 +337,13 @@ const FacultyDashboard: React.FC = () => {
           </div>
         );
 
+      case "programs":
+        return (
+          <div className="tab-content">
+            <ProgramCourseEditor />
+          </div>
+        );
+
       default:
         return <div>Content not found</div>;
     }
@@ -391,6 +400,12 @@ const FacultyDashboard: React.FC = () => {
           onClick={() => setActiveTab("coop")}
         >
           Co-op ({coopRequests.length})
+        </button>
+        <button
+          className={`tab-button ${activeTab === "programs" ? "active" : ""}`}
+          onClick={() => setActiveTab("programs")}
+        >
+          Programs
         </button>
       </div>
 

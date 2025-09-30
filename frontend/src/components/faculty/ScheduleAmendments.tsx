@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import facultyService from "../../services/facultyService";
 import "./ScheduleAmendments.css";
 
 interface ScheduleConflict {
@@ -8,6 +9,8 @@ interface ScheduleConflict {
   year: number;
   message: string;
   courseCode?: string;
+  courseId?: number;
+  courseName?: string;
   suggestions?: string[];
 }
 
@@ -23,6 +26,7 @@ interface Amendment {
   impact: string;
   confidence: "high" | "medium" | "low";
   implementation: {
+    courseId?: number;
     fromSemester?: string;
     fromYear?: number;
     toSemester?: string;
@@ -36,13 +40,17 @@ interface Amendment {
 interface ScheduleAmendmentsProps {
   conflicts: ScheduleConflict[];
   studentName: string;
+  studentId: number;
   onSendAmendment: (amendment: Amendment) => void;
+  onAmendmentComplete?: () => void;
 }
 
 export const ScheduleAmendments: React.FC<ScheduleAmendmentsProps> = ({
   conflicts,
   studentName,
+  studentId,
   onSendAmendment,
+  onAmendmentComplete,
 }) => {
   const [selectedAmendments, setSelectedAmendments] = useState<Set<string>>(
     new Set()
@@ -56,13 +64,15 @@ export const ScheduleAmendments: React.FC<ScheduleAmendmentsProps> = ({
     conflicts.forEach((conflict) => {
       switch (conflict.type) {
         case "credit_overload":
+          // For overload, we can't automatically pick which course to move
+          // So we just provide a generic suggestion
           amendments.push({
             id: `amend_${amendmentId++}`,
             type: "reduce_load",
             description: `Reduce course load in ${conflict.semester} ${conflict.year}`,
             impact:
               "Move 1-2 courses to a different semester to achieve balanced credit distribution",
-            confidence: "high",
+            confidence: "medium",
             implementation: {
               fromSemester: conflict.semester,
               fromYear: conflict.year,
@@ -82,7 +92,7 @@ export const ScheduleAmendments: React.FC<ScheduleAmendmentsProps> = ({
             type: "increase_load",
             description: `Add courses to ${conflict.semester} ${conflict.year}`,
             impact: "Add 6-9 credits to meet full-time enrollment requirements",
-            confidence: "medium",
+            confidence: "low",
             implementation: {
               toSemester: conflict.semester,
               toYear: conflict.year,
@@ -92,15 +102,17 @@ export const ScheduleAmendments: React.FC<ScheduleAmendmentsProps> = ({
           break;
 
         case "prerequisite":
-          if (conflict.courseCode) {
+          if (conflict.courseCode && conflict.courseId) {
             amendments.push({
               id: `amend_${amendmentId++}`,
               type: "move_course",
-              description: `Move ${conflict.courseCode} to later semester`,
+              description: `Move ${conflict.courseCode} (${conflict.courseName}) to later semester`,
               impact: "Allows time to complete prerequisite requirements first",
               confidence: "high",
               implementation: {
+                courseId: conflict.courseId, // NOW WE HAVE THE ID
                 courseCode: conflict.courseCode,
+                courseName: conflict.courseName,
                 fromSemester: conflict.semester,
                 fromYear: conflict.year,
                 toSemester: conflict.semester === "fall" ? "spring" : "fall",
@@ -114,15 +126,17 @@ export const ScheduleAmendments: React.FC<ScheduleAmendmentsProps> = ({
           break;
 
         case "duplicate":
-          if (conflict.courseCode) {
+          if (conflict.courseCode && conflict.courseId) {
             amendments.push({
               id: `amend_${amendmentId++}`,
               type: "remove_course",
-              description: `Remove duplicate ${conflict.courseCode} enrollment`,
+              description: `Remove duplicate ${conflict.courseCode} (${conflict.courseName}) enrollment`,
               impact: "Eliminates duplicate course registration",
               confidence: "high",
               implementation: {
+                courseId: conflict.courseId, // NOW WE HAVE THE ID
                 courseCode: conflict.courseCode,
+                courseName: conflict.courseName,
                 fromSemester: conflict.semester,
                 fromYear: conflict.year,
               },
@@ -163,18 +177,56 @@ export const ScheduleAmendments: React.FC<ScheduleAmendmentsProps> = ({
     setSelectedAmendments(newSelection);
   };
 
-  const handleSendAmendments = () => {
+  const handleSendAmendments = async () => {
     const selectedAmendmentsList = amendments.filter((a) =>
       selectedAmendments.has(a.id)
     );
 
-    selectedAmendmentsList.forEach((amendment) => {
-      onSendAmendment(amendment);
-    });
+    try {
+      for (const amendment of selectedAmendmentsList) {
+        const impl = amendment.implementation;
 
-    // Reset selections
-    setSelectedAmendments(new Set());
-    setCustomNote("");
+        // Skip amendments that don't have enough info
+        if (
+          amendment.type === "move_course" &&
+          (!impl.courseId || !impl.fromSemester || !impl.toSemester)
+        ) {
+          console.warn("Skipping amendment - missing course info:", amendment);
+          continue;
+        }
+
+        if (
+          amendment.type === "remove_course" &&
+          (!impl.courseId || !impl.fromSemester)
+        ) {
+          console.warn("Skipping amendment - missing course info:", amendment);
+          continue;
+        }
+
+        await facultyService.amendStudentSchedule(studentId, {
+          action: amendment.type,
+          courseId: impl.courseId,
+          fromSemester: impl.fromSemester,
+          fromYear: impl.fromYear,
+          toSemester: impl.toSemester,
+          toYear: impl.toYear,
+          comments: customNote,
+        });
+      }
+
+      alert(
+        `${selectedAmendmentsList.length} amendment(s) applied successfully!`
+      );
+      setSelectedAmendments(new Set());
+      setCustomNote("");
+
+      if (onAmendmentComplete) {
+        onAmendmentComplete();
+      }
+    } catch (error) {
+      alert("Failed to apply amendments");
+      console.error(error);
+    }
   };
 
   const getConfidenceColor = (confidence: string) => {

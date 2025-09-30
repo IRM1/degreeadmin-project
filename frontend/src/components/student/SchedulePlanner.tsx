@@ -56,11 +56,22 @@ const SchedulePlanner: React.FC = () => {
             semester: sem.semester,
             year: sem.year,
             status: courseItem.status || "planned",
+            grade: courseItem.grade,
             prerequisites: courseItem.prerequisites || [],
           })),
         }));
 
-        setScheduleData(transformedSemesters);
+        // Sort semesters chronologically
+        const sortedSemesters = transformedSemesters.sort((a: any, b: any) => {
+          if (a.year !== b.year) return a.year - b.year;
+          const order = { spring: 1, summer: 2, fall: 3 };
+          return (
+            order[a.semester as keyof typeof order] -
+            order[b.semester as keyof typeof order]
+          );
+        });
+
+        setScheduleData(sortedSemesters);
         checkConflicts(transformedSemesters);
       } else {
         // If no schedule data, start with empty array
@@ -128,14 +139,47 @@ const SchedulePlanner: React.FC = () => {
 
   const addNewSemester = () => {
     const currentYear = new Date().getFullYear();
-    const newYear =
-      scheduleData.length > 0
-        ? Math.max(...scheduleData.map((s) => s.year)) + 1
-        : currentYear;
+
+    if (scheduleData.length === 0) {
+      // First semester - default to current fall
+      const newSemester: SemesterSchedule = {
+        year: currentYear,
+        semester: "fall",
+        courses: [],
+        totalCredits: 0,
+        courseCount: 0,
+      };
+      setScheduleData([newSemester]);
+      return;
+    }
+
+    // Find the latest semester
+    const latestSemester = scheduleData.reduce((latest, current) => {
+      if (current.year > latest.year) return current;
+      if (current.year === latest.year) {
+        const semesterOrder = { spring: 1, summer: 2, fall: 3 };
+        const currentOrder =
+          semesterOrder[current.semester as keyof typeof semesterOrder];
+        const latestOrder =
+          semesterOrder[latest.semester as keyof typeof semesterOrder];
+        if (currentOrder > latestOrder) return current;
+      }
+      return latest;
+    });
+
+    // Calculate next semester
+    const semesterOrder = ["spring", "summer", "fall"];
+    const currentIndex = semesterOrder.indexOf(latestSemester.semester);
+    const nextIndex = (currentIndex + 1) % 3;
+    const nextSemester = semesterOrder[nextIndex];
+    const nextYear =
+      nextSemester === "spring" && latestSemester.semester === "fall"
+        ? latestSemester.year + 1
+        : latestSemester.year;
 
     const newSemester: SemesterSchedule = {
-      year: newYear,
-      semester: "fall",
+      year: nextYear,
+      semester: nextSemester,
       courses: [],
       totalCredits: 0,
       courseCount: 0,
@@ -253,7 +297,42 @@ const SchedulePlanner: React.FC = () => {
                     </span>
                   </div>
                   <div className="item-title">
-                    {item.course?.name || "Course name unavailable"}
+                    {item.course?.code === "COOP-0000" ? (
+                      <>
+                        <div
+                          style={{
+                            fontWeight: "bold",
+                            color: "#2c3e50",
+                            marginBottom: "4px",
+                          }}
+                        >
+                          {(() => {
+                            try {
+                              if ((item as any).grade) {
+                                const coopInfo = JSON.parse(
+                                  (item as any).grade
+                                );
+                                return `${coopInfo.company} - ${coopInfo.position}`;
+                              }
+                            } catch (e) {
+                              console.error("Error parsing co-op info:", e);
+                            }
+                            return "Cooperative Education Experience";
+                          })()}
+                        </div>
+                        <div
+                          style={{
+                            fontSize: "0.85rem",
+                            color: "#666",
+                            fontStyle: "italic",
+                          }}
+                        >
+                          Co-op Semester - No regular courses
+                        </div>
+                      </>
+                    ) : (
+                      item.course?.name || "Course name unavailable"
+                    )}
                   </div>
                   <div className="item-controls">
                     <select

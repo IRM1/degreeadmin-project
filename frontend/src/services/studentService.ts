@@ -97,13 +97,17 @@ class StudentService {
     }
 
 
-    async requestCoop(coopData: {
-        semester: string;
-        year: number;
-        duration: number;
-        company?: string;
-        position?: string;
-        description?: string;
+    async submitCoopRequest(coopData: {
+        companyName: string;
+        position: string;
+        location: string;
+        description: string;
+        proposedSemester: string;
+        proposedYear: number;
+        duration: string;  // ✓ Changed to string
+        learningObjectives: string;
+        courseRelevance: string;
+        additionalInfo: string;
     }): Promise<ApiResponse> {
         return apiService.post('/student/coop/request', coopData);
     }

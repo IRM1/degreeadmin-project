@@ -9,6 +9,7 @@ import ProgramManagement from "../../components/student/ProgramManagement";
 import CourseCatalog from "../../components/student/CourseCatalog";
 import SchedulePlanner from "../../components/student/SchedulePlanner";
 import GraduationTimeline from "../../components/student/GraduationTimeline";
+import { CoopRequestForm } from "../../components/student/CoopRequestForm";
 import ApiConnectionTest from "../../components/common/ApiConnectionTest";
 
 type TabType =
@@ -419,31 +420,15 @@ const StudentDashboard: React.FC = () => {
       case "coop":
         return (
           <div className="tab-content">
-            <h3>Co-op Status</h3>
-            <div className="coop-overview">
-              <div className="coop-status-card">
-                <h4>Current Status</h4>
-                <p className="status-badge eligible">Eligible for Co-op</p>
-                <small>28% completion - minimum requirements met</small>
-              </div>
-            </div>
-
-            <div className="coop-timeline">
-              <h4>Co-op Timeline Options</h4>
-              <div className="timeline-option">
-                <h5>Spring 2026 Co-op</h5>
-                <p>6-month position</p>
-                <p>
-                  <strong>Impact:</strong> Delays graduation by 1 semester
-                </p>
-                <button className="btn btn-outline">Request Approval</button>
-              </div>
-            </div>
-
-            <div className="coop-history">
-              <h4>Co-op History</h4>
-              <p className="empty-state">No previous co-op experiences</p>
-            </div>
+            <CoopRequestForm
+              onSuccess={() => {
+                alert("Co-op request submitted! Your advisor will review it.");
+                setActiveTab("programs"); // Switch to programs tab to see approval requests
+              }}
+              onCancel={() => {
+                // Just stay on the tab, maybe show a message
+              }}
+            />
           </div>
         );
 

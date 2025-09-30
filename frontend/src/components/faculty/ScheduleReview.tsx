@@ -69,6 +69,8 @@ interface ScheduleConflict {
   year: number;
   message: string;
   courseCode?: string;
+  courseId?: number;
+  courseName?: string;
   suggestions?: string[];
 }
 
@@ -185,6 +187,8 @@ export const ScheduleReview: React.FC = () => {
               semester: semester.semester,
               year: semester.year,
               courseCode: course.code,
+              courseId: course.courseId,
+              courseName: course.name,
               message: `${course.code} has unmet prerequisites: ${unmetPrereqs
                 .map((p) => p.code)
                 .join(", ")}`,
@@ -208,6 +212,8 @@ export const ScheduleReview: React.FC = () => {
             semester: semester.semester,
             year: semester.year,
             courseCode: course.code,
+            courseId: course.courseId,
+            courseName: course.name,
             message: `Duplicate course ${course.code} in same semester`,
             suggestions: [
               "Remove duplicate enrollment",
@@ -700,7 +706,13 @@ export const ScheduleReview: React.FC = () => {
                           ? `${selectedStudent.firstName} ${selectedStudent.lastName}`
                           : "Student"
                       }
+                      studentId={selectedStudent?.id || 0}
                       onSendAmendment={handleSendAmendment}
+                      onAmendmentComplete={() => {
+                        if (selectedStudent) {
+                          loadStudentSchedule(selectedStudent.id);
+                        }
+                      }}
                     />
                   </>
                 )}

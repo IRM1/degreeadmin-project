@@ -276,46 +276,60 @@ const ProgramManagement: React.FC = () => {
       {approvalRequests.length === 0 ? (
         <div className="empty-state">No approval requests</div>
       ) : (
-        approvalRequests.map((request: any) => (
-          <div key={request.id} className="request-card">
-            <div className="request-header">
-              <h4>{request.type.replace("_", " ").toUpperCase()}</h4>
-              <span className={`status ${request.status}`}>
-                {request.status.toUpperCase()}
-              </span>
+        approvalRequests.map((request: any) => {
+          // Safe access with fallbacks
+          const requestType = request.type || "unknown";
+          const requestStatus = request.status || "pending";
+          const requestData = request.requestData || {};
+          const createdDate =
+            request.createdAt ||
+            request.submittedAt ||
+            new Date().toISOString();
+
+          return (
+            <div key={request.id} className="request-card">
+              <div className="request-header">
+                <h4>{requestType.replace("_", " ").toUpperCase()}</h4>
+                <span className={`status ${requestStatus}`}>
+                  {requestStatus.toUpperCase()}
+                </span>
+              </div>
+              <div className="request-details">
+                <p>
+                  <strong>Program:</strong> {requestData.programCode || "N/A"} -{" "}
+                  {requestData.programName || "N/A"}
+                </p>
+                <p>
+                  <strong>Action:</strong>{" "}
+                  {requestData.action
+                    ? requestData.action.toUpperCase()
+                    : "N/A"}
+                </p>
+                <p>
+                  <strong>Submitted:</strong>{" "}
+                  {new Date(createdDate).toLocaleDateString()}
+                </p>
+                {request.reviewedAt && (
+                  <p>
+                    <strong>Reviewed:</strong>{" "}
+                    {new Date(request.reviewedAt).toLocaleDateString()}
+                  </p>
+                )}
+                {request.faculty && (
+                  <p>
+                    <strong>Advisor:</strong> {request.faculty.firstName}{" "}
+                    {request.faculty.lastName}
+                  </p>
+                )}
+                {request.comments && (
+                  <p>
+                    <strong>Comments:</strong> {request.comments}
+                  </p>
+                )}
+              </div>
             </div>
-            <div className="request-details">
-              <p>
-                <strong>Program:</strong> {request.requestData.programCode} -{" "}
-                {request.requestData.programName}
-              </p>
-              <p>
-                <strong>Action:</strong>{" "}
-                {request.requestData.action.toUpperCase()}
-              </p>
-              <p>
-                <strong>Submitted:</strong>{" "}
-                {new Date(request.createdAt).toLocaleDateString()}
-              </p>
-              {request.reviewedAt && (
-                <p>
-                  <strong>Reviewed:</strong>{" "}
-                  {new Date(request.reviewedAt).toLocaleDateString()}
-                </p>
-              )}
-              {request.faculty && (
-                <p>
-                  <strong>Advisor:</strong> {request.faculty.name}
-                </p>
-              )}
-              {request.comments && (
-                <p>
-                  <strong>Comments:</strong> {request.comments}
-                </p>
-              )}
-            </div>
-          </div>
-        ))
+          );
+        })
       )}
     </div>
   );

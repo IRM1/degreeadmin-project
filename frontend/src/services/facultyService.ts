@@ -118,6 +118,41 @@ class FacultyService {
     async getApprovalHistory(): Promise<ApiResponse> {
         return apiService.get('/faculty/approvals/history');
     }
+
+    async amendStudentSchedule(
+        studentId: number,
+        amendment: {
+            action: string;
+            courseId?: number;
+            fromSemester?: string;
+            fromYear?: number;
+            toSemester?: string;
+            toYear?: number;
+            comments?: string;
+        }
+    ): Promise<any> {
+        return apiService.post(`/faculty/schedules/${studentId}/amend`, amendment);
+    }
+
+    async getPrograms(): Promise<ApiResponse> {
+        return apiService.get('/faculty/programs');
+    }
+
+    async modifyProgramCourse(
+        programId: number,
+        action: 'add' | 'remove' | 'update',
+        courseId: number,
+        options?: {
+            isRequired?: boolean;
+            semesterRecommended?: number;
+        }
+    ): Promise<ApiResponse> {
+        return apiService.put(`/faculty/programs/${programId}/courses`, {
+            action,
+            courseId,
+            ...options,
+        });
+    }
 }
 
 const facultyService = new FacultyService();
