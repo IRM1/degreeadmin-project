@@ -15,6 +15,7 @@ import { ScheduleReview } from "../../components/faculty/ScheduleReview";
 import { CoopManagement } from "../../components/faculty/CoopManagement";
 import { CommunicationDashboard } from "../../components/faculty/CommunicationDashboard";
 import { ProgramCourseEditor } from "../../components/faculty/ProgramCourseEditor";
+import { NotificationBadge } from "../../components/common/NotificationBadge";
 import "./FacultyDashboard.css";
 
 type TabType =
@@ -348,12 +349,18 @@ const FacultyDashboard: React.FC = () => {
         return <div>Content not found</div>;
     }
   };
-
   return (
     <div className="faculty-dashboard">
       <div className="dashboard-header">
-        <h1>Faculty Dashboard</h1>
-        <p>Welcome back, Dr. {user?.lastName}!</p>
+        <div className="header-content">
+          <div>
+            <h1>Faculty Dashboard</h1>
+            <p>Welcome back, Dr. {user?.lastName}!</p>
+          </div>
+          <div className="header-actions">
+            <NotificationBadge />
+          </div>
+        </div>
       </div>
 
       <div className="dashboard-tabs">

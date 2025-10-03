@@ -9,6 +9,18 @@
   margin-bottom: 2rem;
 }
 
+.dashboard-header .header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dashboard-header .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .dashboard-header h1 {
   margin: 0 0 0.5rem 0;
   color: #2c3e50;

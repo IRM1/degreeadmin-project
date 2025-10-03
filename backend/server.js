@@ -8,8 +8,8 @@ const courseRoutes = require("./routes/courses");
 const programRoutes = require("./routes/programs");
 const facultyRoutes = require("./routes/faculty");
 const adminRoutes = require("./routes/admin");
-
 const approvalsRoutes = require("./routes/approvals");
+const notificationRoutes = require('./routes/notifications');
 
 // Import models to ensure associations are set up
 try {
@@ -95,6 +95,9 @@ app.use("/api/courses", courseRoutes);
 
 // Program routes
 app.use("/api/programs", programRoutes);
+
+// Notification routes
+app.use('/api/notifications', notificationRoutes);
 
 // Health check route
 app.get("/health", (req, res) => {

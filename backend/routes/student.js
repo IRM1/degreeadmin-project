@@ -236,6 +236,16 @@ router.post("/programs/request", async (req, res) => {
       },
     });
 
+    //Send notification to faculty advisor
+    try {
+      await NotificationManager.notifyApprovalRequest(approval);
+      console.log(
+        `Program change notification sent to faculty ${student.advisorId}`
+      );
+    } catch (notificationError) {
+      console.error("Notification error:", notificationError.message);
+    }
+
     res.json({
       success: true,
       message: `Program ${action} request submitted successfully`,

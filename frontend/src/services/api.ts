@@ -137,6 +137,35 @@ export class ApiService {
     async healthCheck(): Promise<ApiResponse> {
         return this.get('/health');
     }
+
+    // Notification methods
+    async getNotifications(params?: {
+        unreadOnly?: boolean;
+        limit?: number;
+        offset?: number;
+        category?: string;
+        priority?: string;
+        type?: string;
+    }): Promise<ApiResponse> {
+        const queryParams = new URLSearchParams();
+        if (params?.unreadOnly) queryParams.append('unreadOnly', 'true');
+        if (params?.limit) queryParams.append('limit', params.limit.toString());
+        if (params?.offset) queryParams.append('offset', params.offset.toString());
+        if (params?.category) queryParams.append('category', params.category);
+        if (params?.priority) queryParams.append('priority', params.priority);
+        if (params?.type) queryParams.append('type', params.type);
+
+        const query = queryParams.toString();
+        return this.get(`/notifications${query ? `?${query}` : ''}`);
+    }
+
+    async markNotificationAsRead(notificationId: number): Promise<ApiResponse> {
+        return this.put(`/notifications/${notificationId}/read`);
+    }
+
+    async markAllNotificationsAsRead(): Promise<ApiResponse> {
+        return this.put('/notifications/read-all');
+    }
 }
 
 const apiServiceInstance = new ApiService();

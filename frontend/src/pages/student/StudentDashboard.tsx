@@ -11,6 +11,7 @@ import SchedulePlanner from "../../components/student/SchedulePlanner";
 import GraduationTimeline from "../../components/student/GraduationTimeline";
 import { CoopRequestForm } from "../../components/student/CoopRequestForm";
 import ApiConnectionTest from "../../components/common/ApiConnectionTest";
+import { NotificationBadge } from "../../components/common/NotificationBadge";
 
 type TabType =
   | "overview"
@@ -441,6 +442,9 @@ const StudentDashboard: React.FC = () => {
     <div className="student-dashboard">
       <div className="dashboard-header">
         <h1>Student Dashboard</h1>
+        <div className="header-actions">
+          <NotificationBadge />
+        </div>
         <p>Welcome back, {user?.firstName}!</p>
       </div>
 

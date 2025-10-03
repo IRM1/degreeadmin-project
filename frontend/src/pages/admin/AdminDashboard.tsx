@@ -4,6 +4,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import UserManagement from "../../components/admin/UserManagement";
 import AssignmentManagement from "../../components/admin/AssignmentManagement";
 import SystemAdmin from "../../components/admin/SystemAdmin";
+import { NotificationBadge } from "../../components/common/NotificationBadge";
 import "./AdminDashboard.css";
 
 type TabType = "overview" | "users" | "assignments" | "system";
@@ -78,12 +79,18 @@ const AdminDashboard: React.FC = () => {
         return <div>Content not found</div>;
     }
   };
-
   return (
     <div className="admin-dashboard">
       <div className="dashboard-header">
-        <h1>Admin Dashboard</h1>
-        <p>Welcome back, {user?.firstName}!</p>
+        <div className="header-content">
+          <div>
+            <h1>Admin Dashboard</h1>
+            <p>Welcome back, {user?.firstName}!</p>
+          </div>
+          <div className="header-actions">
+            <NotificationBadge />
+          </div>
+        </div>
       </div>
 
       <div className="dashboard-tabs">
