@@ -239,6 +239,75 @@ SELECT COUNT(*) FROM programs;   -- Should return 4
 
 ### Troubleshooting Common Issues
 
+## Local Development Setup (Hybrid Docker + NPM)
+
+The recommended workflow for active development (making frequent code changes) is to run the database via Docker for consistency, but run the frontend and backend directly with NPM for the fastest feedback loop.
+
+This guide addresses the common `ECONNREFUSED 127.0.0.1:5432` error that occurs when mixing these environments.
+
+### 1. Initial Setup (One-Time)
+
+You must first run the full `docker-compose up` at least once. This step creates the persistent database volume, runs all Sequelize migrations, and seeds the academic data (52 courses, users, etc.).
+
+1. **Run Full Stack (First Time Only):**
+    ```bash
+    docker-compose up -d
+    ```
+
+2. **Shut Down Containers:** Stop the temporary backend and frontend containers, keeping the database persistent volume:
+    ```bash
+    docker-compose down
+    ```
+
+3. **Install Dependencies:** Install all required Node packages for both the backend and frontend locally.
+    ```bash
+    cd backend
+    npm install
+    cd ../frontend
+    npm install
+    cd .. # Return to project root
+    ```
+
+---
+
+### 2. Configure Local Environment Variables
+
+To allow your local NPM backend to connect to the Docker-managed PostgreSQL database, you must update your local `backend/.env` file to use the credentials and port exposed by Docker.
+
+Create/update your **`backend/.env`** file with the following values (matching the `docker-compose.yml` configuration):
+
+```env
+NODE_ENV=development
+PORT=5000
+
+# --- Docker Database Credentials ---
+
+DB_HOST=localhost
+DB_PORT=5433                # CRITICAL: Must match the host port exposed in docker-compose.yml (5433:5432)
+DB_NAME=degreeadmin_docker  # CRITICAL: Must match the POSTGRES_DB in docker-compose.yml
+DB_USER=postgres
+DB_PASSWORD=docker_password_2024  # CRITICAL: Must match the POSTGRES_PASSWORD in docker-compose.yml
+
+# -----------------------------------
+
+JWT_SECRET=your_jwt_secret_key_here_make_it_long_and_random
+FRONTEND_URL=http://localhost:3000
+```
+
+---
+
+### 3. Day-to-Day Hybrid Workflow
+
+Once the database is initialized and your local `.env` is updated, follow this sequence for daily development:
+
+| Step | Command | Result | Notes |
+| :--- | :--- | :--- | :--- |
+| **A. Start Database** | `docker-compose up -d postgres` | Starts the PostgreSQL container on `localhost:5433`. | **Only needed if the machine was shut down or the container was stopped.** |
+| **B. Start Backend** | `cd backend` <br> `npm start` | Runs the Express server locally, connecting to `localhost:5433`. | Fast feedback loop for backend logic changes (e.g., co-op workflow fixes). |
+| **C. Start Frontend** | `cd frontend` <br> `npm start` | Runs the React app locally. | Connects to the local backend on `http://localhost:5000` (or your configured port). |
+| **D. Stop** | `Ctrl+C` in both terminals | Stops the local NPM processes. | The **PostgreSQL container remains running** for the next session. |
+| **E. Full Shutdown** | `docker-compose down` | Stops and removes all containers (only used at end of day or for full cleanup). | All persistent data is safe in the Docker volume. |
+
 #### Port Conflicts
 
 **Symptoms:** 
