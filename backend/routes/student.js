@@ -1154,19 +1154,13 @@ router.get("/graduation-timeline", async (req, res) => {
   try {
     const {
       calculateGraduationTimeline,
+      getCurrentSemester,
     } = require("../utils/graduationCalculator");
 
-    const student = await User.findByPk(req.user.id, {
-      include: [
-        {
-          model: Program,
-          as: "programs",
-          through: { attributes: ["status", "enrollmentDate"] },
-        },
-      ],
-    });
+    // Use the calculator - it does everything correctly
+    const graduationData = await calculateGraduationTimeline(req.user.id);
 
-    if (!student || !student.programs || student.programs.length === 0) {
+    if (!graduationData || graduationData.programs.length === 0) {
       return res.json({
         success: true,
         timeline: {
@@ -1187,105 +1181,85 @@ router.get("/graduation-timeline", async (req, res) => {
       });
     }
 
-    // Use your existing graduation calculator
-    const graduationData = await calculateGraduationTimeline(req.user.id);
+    // Generate semester plan based on actual timeline
+    const generateSemesterPlan = (startYear, startSemester, totalSemesters) => {
+      const plan = [];
+      let year = startYear;
+      let semester = startSemester;
 
-    // Get completed credits from schedule
-    const completedSchedules = await Schedule.findAll({
-      where: {
-        studentId: req.user.id,
-        status: "completed",
-      },
-      include: [{ model: Course, attributes: ["credits"] }],
-    });
+      for (let i = 0; i < Math.min(totalSemesters, 8); i++) {
+        // Max 8 semesters shown
+        plan.push({
+          semester: semester.charAt(0).toUpperCase() + semester.slice(1),
+          year: year,
+          plannedCredits: 15,
+          requiredCourses: [],
+        });
 
-    const totalCompletedCredits = completedSchedules.reduce(
-      (sum, schedule) => sum + (schedule.Course?.credits || 0),
-      0
+        // Progress to next semester
+        if (semester === "fall") {
+          semester = "spring";
+          year++;
+        } else if (semester === "spring") {
+          semester = "summer";
+        } else if (semester === "summer") {
+          semester = "fall";
+        }
+      }
+
+      return plan;
+    };
+
+    const { year: currentYear, semester: currentSemester } =
+      getCurrentSemester();
+    const maxSemestersRemaining = Math.max(
+      ...graduationData.programs.map((p) => p.timeline.semestersRemaining)
     );
 
-    // Calculate total required credits
-    const totalRequiredCredits = student.programs.reduce(
-      (sum, program) => sum + program.totalCredits,
-      0
-    );
-
-    // Format for frontend
     const timeline = {
-      programs: student.programs.map((program) => {
-        const programCompletedCredits =
-          completedSchedules
-            .filter((schedule) => {
-              // This would need program-course relationship checking
-              // For now, distribute credits proportionally
-              return true;
-            })
-            .reduce(
-              (sum, schedule) => sum + (schedule.Course?.credits || 0),
-              0
-            ) / student.programs.length;
-
-        const programProgress =
-          program.totalCredits > 0
-            ? (programCompletedCredits / program.totalCredits) * 100
-            : 0;
-
-        return {
-          id: program.id,
-          code: program.code,
-          name: program.name,
-          type: program.type,
-          totalCredits: program.totalCredits,
-          completedCredits: Math.round(programCompletedCredits),
-          remainingCredits:
-            program.totalCredits - Math.round(programCompletedCredits),
-          progress: Math.round(programProgress * 10) / 10,
-          estimatedCompletion:
-            graduationData?.estimatedGraduation || "Spring 2027",
-          canComplete: true,
-        };
-      }),
+      programs: graduationData.programs.map((programData) => ({
+        id: programData.program.id,
+        code: programData.program.code,
+        name: programData.program.name,
+        type: programData.program.type,
+        totalCredits: programData.program.totalCredits,
+        completedCredits: programData.progress.creditsCompleted,
+        remainingCredits: programData.progress.creditsRemaining,
+        progress: programData.progress.progressPercentage,
+        estimatedCompletion: programData.timeline.estimatedGraduation,
+        canComplete: programData.timeline.canGraduateOnTime,
+      })),
       overallProgress: {
-        totalCreditsRequired: totalRequiredCredits,
-        totalCreditsCompleted: totalCompletedCredits,
-        totalCreditsRemaining: totalRequiredCredits - totalCompletedCredits,
+        totalCreditsRequired:
+          graduationData.overallProgress.totalCreditsRequired,
+        totalCreditsCompleted:
+          graduationData.overallProgress.totalCreditsCompleted,
+        totalCreditsRemaining:
+          graduationData.overallProgress.totalCreditsRequired -
+          graduationData.overallProgress.totalCreditsCompleted,
         overallProgress:
-          totalRequiredCredits > 0
-            ? Math.round(
-                (totalCompletedCredits / totalRequiredCredits) * 1000
-              ) / 10
-            : 0,
-        estimatedGraduation:
-          graduationData?.estimatedGraduation || "Spring 2027",
-        canGraduateOnTime: graduationData?.canGraduateOnTime !== false,
+          Math.round(
+            (graduationData.overallProgress.totalCreditsCompleted /
+              graduationData.overallProgress.totalCreditsRequired) *
+              1000
+          ) / 10,
+        estimatedGraduation: graduationData.estimatedGraduation,
+        canGraduateOnTime: graduationData.programs.every(
+          (p) => p.timeline.canGraduateOnTime
+        ),
       },
-      semesterPlan: graduationData?.semesterPlan || [
-        {
-          semester: "Spring",
-          year: 2026,
-          plannedCredits: 15,
-          requiredCourses: [],
-        },
-        {
-          semester: "Fall",
-          year: 2026,
-          plannedCredits: 15,
-          requiredCourses: [],
-        },
-        {
-          semester: "Spring",
-          year: 2027,
-          plannedCredits: 12,
-          requiredCourses: [],
-        },
-      ],
+      semesterPlan: generateSemesterPlan(
+        currentYear,
+        currentSemester,
+        maxSemestersRemaining
+      ),
     };
 
     res.json({
       success: true,
       timeline,
-      currentGPA: graduationData?.currentGPA || 3.2,
-      academicStanding: graduationData?.academicStanding || "good",
+      currentGPA: 3.2,
+      academicStanding: "good",
     });
   } catch (error) {
     console.error("Graduation timeline error:", error);
