@@ -1,0 +1,235 @@
+/* StudentDashboard-Overview.css - Responsive styles ONLY for Overview tab */
+
+/* Target only Overview-specific elements */
+.overview-content .overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 1.5rem;
+}
+
+.overview-content .overview-card {
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.overview-content .overview-card h4 {
+  font-size: clamp(0.95rem, 2vw, 1.1rem);
+}
+
+.overview-content .overview-card p {
+  font-size: clamp(0.85rem, 1.5vw, 0.95rem);
+  line-height: 1.5;
+}
+
+.overview-content .overview-card small {
+  font-size: clamp(0.75rem, 1.2vw, 0.85rem);
+}
+
+.overview-content .program-badge {
+  font-size: clamp(0.7rem, 1.2vw, 0.8rem);
+  white-space: nowrap;
+}
+
+.overview-content .program-code {
+  font-size: clamp(0.8rem, 1.3vw, 0.9rem);
+}
+
+.overview-content .program-name {
+  font-size: clamp(0.8rem, 1.3vw, 0.9rem);
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+.overview-content .progress-info {
+  font-size: clamp(0.75rem, 1.2vw, 0.85rem);
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.overview-content .progress-info span {
+  white-space: nowrap;
+}
+
+.overview-content .programs-summary {
+  font-size: clamp(0.8rem, 1.3vw, 0.9rem);
+}
+
+.overview-content .programs-summary p {
+  font-size: clamp(0.8rem, 1.3vw, 0.9rem);
+}
+
+.overview-content .circle-progress {
+  width: clamp(60px, 10vw, 80px);
+  height: clamp(60px, 10vw, 80px);
+}
+
+.overview-content .progress-text {
+  font-size: clamp(1rem, 2vw, 1.3rem);
+}
+
+.overview-content .overall-progress p {
+  font-size: clamp(0.85rem, 1.5vw, 0.95rem) !important;
+}
+
+.overview-content .detail-item {
+  gap: 1rem;
+}
+
+.overview-content .detail-item .label {
+  font-size: clamp(0.8rem, 1.3vw, 0.9rem);
+  flex-shrink: 0;
+}
+
+.overview-content .detail-item .value {
+  font-size: clamp(0.8rem, 1.3vw, 0.9rem);
+  text-align: right;
+  word-break: break-word;
+}
+
+.overview-content .program-item .program-header {
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.overview-content .programs-overview {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.overview-content .progress-overview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.overview-content .progress-details {
+  width: 100%;
+}
+
+.overview-content .schedule-overview {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.overview-content .activity-overview {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.overview-content .card-action-btn {
+  margin-top: auto;
+  align-self: flex-start;
+  font-size: clamp(0.8rem, 1.3vw, 0.9rem);
+}
+
+.overview-content .semester-preview {
+  background: #fafbfc;
+}
+
+.overview-content .semester-preview h5 {
+  font-size: clamp(0.85rem, 1.5vw, 0.95rem);
+}
+
+.overview-content .course-item-small {
+  font-size: clamp(0.75rem, 1.2vw, 0.8rem);
+  background: white;
+  border: 1px solid #e1e8ed;
+}
+
+.overview-content .activity-item {
+  background: #fafbfc;
+}
+
+.overview-content .activity-description {
+  font-size: clamp(0.8rem, 1.3vw, 0.9rem);
+  word-wrap: break-word;
+}
+
+.overview-content .activity-meta {
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.overview-content .activity-date {
+  font-size: clamp(0.75rem, 1.2vw, 0.8rem);
+  white-space: nowrap;
+}
+
+.overview-content .activity-summary {
+  font-size: clamp(0.8rem, 1.3vw, 0.9rem);
+}
+
+.overview-content .activity-summary p {
+  font-size: clamp(0.8rem, 1.3vw, 0.9rem);
+}
+
+.overview-content .no-activity p {
+  font-size: clamp(0.85rem, 1.5vw, 0.95rem);
+}
+
+.overview-content .no-activity small {
+  font-size: clamp(0.75rem, 1.2vw, 0.8rem);
+}
+
+.overview-content .action-button {
+  font-size: clamp(0.85rem, 1.5vw, 0.9rem);
+}
+
+/* Responsive breakpoints for Overview only */
+@media (max-width: 1024px) {
+  .overview-content .overview-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .overview-content .overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .overview-content .program-item .program-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .overview-content .progress-info {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .overview-content .activity-meta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .overview-content .detail-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .overview-content .detail-item .value {
+    text-align: left;
+  }
+}
+
+@media (min-width: 1025px) {
+  .overview-content .overview-grid {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+}
+
+@media (min-width: 1400px) {
+  .overview-content .overview-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

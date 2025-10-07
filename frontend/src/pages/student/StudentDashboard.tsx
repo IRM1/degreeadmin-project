@@ -5,6 +5,7 @@ import React, { useState, useEffect } from "react";
 import { useAuth } from "../../contexts/AuthContext";
 import studentService from "../../services/studentService";
 import "./StudentDashboard.css";
+import "./StudentDashboard-Overview.css";
 import ProgramManagement from "../../components/student/ProgramManagement";
 import CourseCatalog from "../../components/student/CourseCatalog";
 import SchedulePlanner from "../../components/student/SchedulePlanner";

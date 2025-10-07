@@ -1,0 +1,317 @@
+/* src/components/common/Modal.css */
+
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+  animation: fadeIn 0.2s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-content {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Modal sizes */
+.modal-small {
+  width: 100%;
+  max-width: 400px;
+}
+
+.modal-medium {
+  width: 100%;
+  max-width: 600px;
+}
+
+.modal-large {
+  width: 100%;
+  max-width: 900px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  border-bottom: 1px solid #e1e8ed;
+  background: #f8f9fa;
+}
+
+.modal-header h2 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  font-weight: 600;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 2rem;
+  color: #666;
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.2s;
+  line-height: 1;
+}
+
+.modal-close:hover {
+  background-color: #e1e8ed;
+  color: #2c3e50;
+}
+
+.modal-body {
+  padding: 1.5rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* Custom scrollbar for modal body */
+.modal-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modal-body::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.modal-body::-webkit-scrollbar-thumb:hover {
+  background: #a1a1a1;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .modal-backdrop {
+    padding: 0.5rem;
+  }
+
+  .modal-content {
+    max-height: 95vh;
+  }
+
+  .modal-small,
+  .modal-medium,
+  .modal-large {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .modal-header {
+    padding: 1rem;
+  }
+
+  .modal-body {
+    padding: 1rem;
+  }
+
+  .modal-header h2 {
+    font-size: 1.1rem;
+  }
+}
+
+/* Course Details Modal Specific Styles */
+.course-modal-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.course-modal-header-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #e1e8ed;
+}
+
+.course-modal-title {
+  flex: 1;
+}
+
+.course-modal-title h3 {
+  margin: 0 0 0.5rem 0;
+  color: #2c3e50;
+  font-size: clamp(1rem, 2vw, 1.3rem);
+}
+
+.course-modal-code {
+  font-size: clamp(0.9rem, 1.5vw, 1rem);
+  color: #666;
+  font-weight: 500;
+}
+
+.course-modal-meta {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.course-modal-badge {
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  font-size: clamp(0.8rem, 1.3vw, 0.9rem);
+  font-weight: 500;
+}
+
+.course-credits {
+ /* background-color: #3498db;*/
+  color: white;
+}
+
+.course-semester {
+  background-color: #ecf0f1;
+  color: #2c3e50;
+}
+
+.course-modal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.course-modal-section h4 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+  font-weight: 600;
+}
+
+.course-modal-section p {
+  margin: 0;
+  color: #555;
+  line-height: 1.6;
+  font-size: clamp(0.85rem, 1.4vw, 0.95rem);
+}
+
+.prerequisites-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.prerequisite-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: #f8f9fa;
+  border-radius: 6px;
+  border-left: 3px solid #3498db;
+}
+
+.prerequisite-item .course-code {
+  font-weight: 600;
+  color: #2c3e50;
+  font-size: clamp(0.85rem, 1.4vw, 0.9rem);
+}
+
+.prerequisite-item .course-name {
+  color: #666;
+  font-size: clamp(0.8rem, 1.3vw, 0.85rem);
+}
+
+.no-prerequisites {
+  color: #999;
+  font-style: italic;
+  font-size: clamp(0.85rem, 1.4vw, 0.9rem);
+}
+
+.course-modal-actions {
+  display: flex;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e1e8ed;
+  flex-wrap: wrap;
+}
+
+.course-modal-btn {
+  padding: 0.75rem 1.5rem;
+  border-radius: 6px;
+  font-size: clamp(0.85rem, 1.4vw, 0.95rem);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  flex: 1;
+  min-width: 150px;
+}
+
+.course-modal-btn-primary {
+  background-color: #3498db;
+  color: white;
+}
+
+.course-modal-btn-primary:hover {
+  background-color: #2980b9;
+}
+
+.course-modal-btn-secondary {
+  background-color: #ecf0f1;
+  color: #2c3e50;
+  border: 1px solid #bdc3c7;
+}
+
+.course-modal-btn-secondary:hover {
+  background-color: #d5dbdb;
+}
+
+@media (max-width: 480px) {
+  .course-modal-actions {
+    flex-direction: column;
+  }
+
+  .course-modal-btn {
+    width: 100%;
+  }
+}

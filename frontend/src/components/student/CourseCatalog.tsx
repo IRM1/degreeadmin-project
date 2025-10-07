@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import studentService from "../../services/studentService";
 import { Course, CourseSearchParams } from "../../types";
+import Modal from "../common/Modal";
 import "./CourseCatalog.css";
 
 interface CourseWithDetails {
@@ -30,6 +31,7 @@ const CourseCatalog: React.FC = () => {
   const [searchParams, setSearchParams] = useState<CourseSearchParams>({});
   const [selectedCourse, setSelectedCourse] =
     useState<CourseWithDetails | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     loadAllCourses();
@@ -92,6 +94,13 @@ const CourseCatalog: React.FC = () => {
     } catch (err) {
       setSelectedCourse(course);
     }
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    // Wait for animation to complete before clearing
+    setTimeout(() => setSelectedCourse(null), 300);
   };
 
   return (
@@ -168,25 +177,24 @@ const CourseCatalog: React.FC = () => {
         </div>
       </div>
 
-      {/* Results */}
+      {/* Results - Full Width Now */}
       <div className="catalog-content">
         {loading && <div className="loading">Loading courses...</div>}
         {error && <div className="error-message">{error}</div>}
 
         {!loading && !error && (
-          <div className="courses-grid">
-            <div className="courses-list">
-              <div className="results-header">
-                <h4>Courses ({filteredCourses.length})</h4>
-              </div>
+          <div className="courses-list-full">
+            <div className="results-header">
+              <h4>Courses ({filteredCourses.length})</h4>
+            </div>
 
+            <div className="courses-grid-list">
               {filteredCourses.map((course) => (
                 <div
                   key={course.id}
                   className="course-item"
                   onClick={() => handleCourseClick(course)}
                 >
-                  {/* Add back the course header */}
                   <div className="course-header">
                     <h5>
                       {course.code}: {course.name}
@@ -232,57 +240,85 @@ const CourseCatalog: React.FC = () => {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+      </div>
 
-            {/* Course Details Panel */}
-            {selectedCourse && (
-              <div className="course-details">
-                <div className="details-header">
-                  <h4>
-                    {selectedCourse.code}: {selectedCourse.name}
-                  </h4>
-                  <button
-                    onClick={() => setSelectedCourse(null)}
-                    className="close-btn"
-                  >
-                    ×
-                  </button>
+      {/* Course Details Modal */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        title={
+          selectedCourse
+            ? `${selectedCourse.code}: ${selectedCourse.name}`
+            : "Course Details"
+        }
+        size="large"
+      >
+        {selectedCourse && (
+          <div className="course-modal-details">
+            <div className="course-modal-header-info">
+              <div className="course-modal-meta">
+                <span className="course-modal-badge course-credits">
+                  {selectedCourse.credits} Credits
+                </span>
+                <span className="course-modal-badge course-semester">
+                  Offered:{" "}
+                  {selectedCourse.semesterOffered === "both"
+                    ? "Fall & Spring"
+                    : selectedCourse.semesterOffered
+                    ? selectedCourse.semesterOffered.charAt(0).toUpperCase() +
+                      selectedCourse.semesterOffered.slice(1)
+                    : "TBD"}
+                </span>
+              </div>
+            </div>
+
+            {selectedCourse.description && (
+              <div className="course-modal-section">
+                <h4>Description</h4>
+                <p>{selectedCourse.description}</p>
+              </div>
+            )}
+
+            {selectedCourse.prerequisites &&
+              selectedCourse.prerequisites.length > 0 && (
+                <div className="course-modal-section">
+                  <h4>Prerequisites</h4>
+                  <ul className="prerequisites-list">
+                    {selectedCourse.prerequisites.map((prereq) => (
+                      <li key={prereq.id} className="prerequisite-item">
+                        <span className="course-code">{prereq.code}</span>
+                        <span className="course-name">{prereq.name}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
+              )}
 
-                <div className="details-content">
-                  <p>
-                    <strong>Credits:</strong> {selectedCourse.credits}
-                  </p>
-                  <p>
-                    <strong>Offered:</strong>{" "}
-                    {selectedCourse.semesterOffered || "TBD"}
-                  </p>
+            {(!selectedCourse.prerequisites ||
+              selectedCourse.prerequisites.length === 0) && (
+              <div className="course-modal-section">
+                <h4>Prerequisites</h4>
+                <p className="no-prerequisites">No prerequisites required</p>
+              </div>
+            )}
 
-                  {selectedCourse.description && (
-                    <div className="description">
-                      <strong>Description:</strong>
-                      <p>{selectedCourse.description}</p>
-                    </div>
-                  )}
-
-                  {selectedCourse.prerequisites &&
-                    selectedCourse.prerequisites.length > 0 && (
-                      <div className="prerequisites">
-                        <strong>Prerequisites:</strong>
-                        <ul>
-                          {selectedCourse.prerequisites.map((prereq) => (
-                            <li key={prereq.id}>
-                              {prereq.code}: {prereq.name}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
+            {selectedCourse.programs && selectedCourse.programs.length > 0 && (
+              <div className="course-modal-section">
+                <h4>Programs</h4>
+                <div className="course-programs">
+                  {selectedCourse.programs.map((program, idx) => (
+                    <span key={idx} className={`program-tag ${program.type}`}>
+                      {program.code} - {program.name}
+                    </span>
+                  ))}
                 </div>
               </div>
             )}
           </div>
         )}
-      </div>
+      </Modal>
     </div>
   );
 };

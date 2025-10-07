@@ -350,3 +350,104 @@
   background-color: #ffc107;
   color: black;
 }
+
+/* Full width courses list (no side panel) - SCOPED TO STUDENT COURSE CATALOG ONLY */
+.course-catalog .courses-list-full {
+  background: white;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  overflow: hidden;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.course-catalog .courses-grid-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.course-catalog .courses-grid-list .course-item {
+  border-bottom: 1px solid #e9ecef;
+  padding: 20px;
+}
+
+.course-catalog .courses-grid-list .course-item:last-child {
+  border-bottom: none;
+}
+
+.course-catalog .courses-grid-list .course-item:hover {
+  background-color: #f8f9fa;
+  transform: translateX(4px);
+  transition: all 0.2s ease;
+}
+
+.course-catalog .courses-grid-list .course-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+
+.course-catalog .courses-grid-list .course-header h5 {
+  flex: 1;
+  margin: 0;
+  color: #2c3e50;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.course-catalog .courses-grid-list .credits {
+  flex-shrink: 0;
+  color: #6c757d;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.course-catalog .courses-grid-list .course-meta {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: #6c757d;
+}
+
+.course-catalog .course-programs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+/* Remove old grid styles since we're not using the side panel */
+.course-catalog .courses-grid {
+  display: block;
+}
+
+/* Hide the old course-details panel */
+.course-catalog .course-details {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .course-catalog .courses-list-full {
+    max-width: 100%;
+  }
+
+  .course-catalog .courses-grid-list .course-item {
+    padding: 16px;
+  }
+
+  .course-catalog .courses-grid-list .course-header {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .course-catalog .courses-grid-list .credits {
+    align-self: flex-start;
+  }
+}
