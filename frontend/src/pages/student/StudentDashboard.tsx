@@ -78,21 +78,53 @@ const StudentDashboard: React.FC = () => {
       setLoading(true);
       setError(null);
 
-      // Load programs - use type assertion to access .programs property
+      // Load programs
       const programsResponse = (await studentService.getPrograms()) as any;
       if (programsResponse.success && programsResponse.programs) {
         setStudentPrograms(programsResponse.programs as StudentProgram[]);
       }
 
-      // Load schedule - use type assertion to access .schedule property
+      // Load schedule - parse the semesters array correctly
       const scheduleResponse = (await studentService.getSchedule()) as any;
       if (scheduleResponse.success && scheduleResponse.schedule) {
-        // The schedule response has nested structure, extract the semesters array
-        const scheduleData = scheduleResponse.schedule.semesters || [];
-        setScheduleData(scheduleData);
+        // The API returns: { schedule: { semesters: [...] } }
+        // Each semester has: { year, semester, courses: [...] }
+        const semesters = scheduleResponse.schedule.semesters || [];
+
+        // Flatten all courses from all semesters into a single array
+        const flatSchedule: ScheduleItem[] = [];
+
+        semesters.forEach((sem: any) => {
+          if (sem.courses && Array.isArray(sem.courses)) {
+            // Transform each course to match ScheduleItem interface
+            sem.courses.forEach((course: any) => {
+              flatSchedule.push({
+                id: course.scheduleId,
+                semester: sem.semester,
+                year: sem.year,
+                status: course.status,
+                course: {
+                  id: course.courseId,
+                  code: course.code,
+                  name: course.name,
+                  credits: course.credits,
+                },
+              });
+            });
+          }
+        });
+
+        console.log("Flattened schedule data:", flatSchedule);
+        console.log("Total schedule items:", flatSchedule.length);
+        console.log(
+          "Completed items:",
+          flatSchedule.filter((item) => item.status === "completed").length
+        );
+
+        setScheduleData(flatSchedule);
       }
 
-      // Load approval requests - use type assertion to access .approvals property
+      // Load approval requests
       const approvalsResponse =
         (await studentService.getApprovalRequests()) as any;
       if (approvalsResponse.success && approvalsResponse.approvals) {
