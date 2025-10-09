@@ -58,6 +58,15 @@ async function calculateGraduationTimeline(studentId) {
       0
     );
 
+    // Identify completed co-op semesters
+    const completedCoopSemesters = completedCourses
+      .filter((s) => s.Course.code && s.Course.code.startsWith("COOP-"))
+      .map((s) => ({
+        semester: s.semester,
+        year: s.year,
+        courses: [{ code: s.Course.code }],
+      }));
+
     // Get planned/enrolled future courses
     const plannedCourses = await Schedule.findAll({
       where: {
@@ -98,6 +107,12 @@ async function calculateGraduationTimeline(studentId) {
       currentYear,
       currentSemester
     );
+
+    // ✅ ADD THIS: Combine planned and completed co-op semesters
+    const allCoopSemesters = [
+      ...relevantPlannedSemesters,
+      ...completedCoopSemesters,
+    ];
 
     // Calculate timeline for each program
     const programTimelines = await Promise.all(
@@ -177,6 +192,15 @@ async function calculateGraduationTimeline(studentId) {
 
         // Account for already scheduled semesters
         relevantPlannedSemesters.forEach((sem) => {
+          // Check if this semester contains a co-op course
+          const hasCoopCourse = sem.courses.some(
+            (course) => course.code && course.code.startsWith("COOP-")
+          );
+
+          // Skip co-op semesters - they don't count as productive academic semesters
+          if (hasCoopCourse) {
+            return; // Don't count this semester toward graduation progress
+          }
           // Only count courses that are part of this program
           const programCoursesInSemester = sem.courses.filter((course) =>
             requiredCourses.some((req) => req.id === course.id)
@@ -233,7 +257,8 @@ async function calculateGraduationTimeline(studentId) {
         const graduationDate = calculateGraduationDate(
           currentYear,
           currentSemester,
-          totalSemestersNeeded
+          totalSemestersNeeded,
+          allCoopSemesters
         );
 
         console.log(`Calculated graduation date: ${graduationDate}`);
@@ -308,7 +333,8 @@ async function calculateGraduationTimeline(studentId) {
       estimatedGraduation: calculateGraduationDate(
         currentYear,
         currentSemester,
-        latestGraduation
+        latestGraduation,
+        allCoopSemesters
       ),
       programs: programTimelines,
       recommendations: generateRecommendations(programTimelines),
@@ -397,14 +423,17 @@ function filterRelevantPlannedCourses(
 function calculateGraduationDate(
   currentYear,
   currentSemester,
-  semestersRemaining
+  semestersRemaining,
+  plannedSemesters = []
 ) {
   if (!semestersRemaining) return null;
 
   let year = currentYear;
   let semester = currentSemester;
+  let counted = 0; // ✅ Declare the counter
 
-  for (let i = 0; i < semestersRemaining; i++) {
+  // Use while loop instead of for loop
+  while (counted < semestersRemaining) {
     // Progression: fall → spring → summer → fall
     if (semester === "fall") {
       semester = "spring";
@@ -414,6 +443,20 @@ function calculateGraduationDate(
     } else if (semester === "summer") {
       semester = "fall";
     }
+
+    // Check if this semester is a co-op semester
+    const isCoopSemester = plannedSemesters?.some(
+      (ps) =>
+        ps.year === year &&
+        ps.semester === semester &&
+        ps.courses.some((c) => c.code?.startsWith("COOP-"))
+    );
+
+    // Only count non-co-op semesters
+    if (!isCoopSemester) {
+      counted++;
+    }
+    // If it IS a co-op semester, we skip counting but continue the loop
   }
 
   return `${semester} ${year}`;
