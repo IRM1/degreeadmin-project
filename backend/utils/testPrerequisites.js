@@ -1,316 +1,631 @@
+// backend/utils/testPrerequisites.js
+/**
+ * Comprehensive Prerequisite Testing Script
+ * Tests all 14 prerequisite relationships with various scenarios
+ *
+ * Usage: node utils/testPrerequisites.js
+ */
+
+const { User, Course, Schedule, Prerequisite } = require("../models");
 const {
   checkPrerequisites,
-  getEligibleCourses,
+  checkGradeRequirement,
 } = require("./prerequisiteChecker");
-const { User, UserProgram } = require("../models");
 
-async function testPrerequisiteChecker() {
-  console.log("🧪 Testing prerequisite checking utilities...");
+// ANSI color codes for terminal output
+const colors = {
+  reset: "\x1b[0m",
+  bright: "\x1b[1m",
+  red: "\x1b[31m",
+  green: "\x1b[32m",
+  yellow: "\x1b[33m",
+  blue: "\x1b[34m",
+  cyan: "\x1b[36m",
+};
+
+// Test result tracking
+const testResults = {
+  passed: 0,
+  failed: 0,
+  warnings: 0,
+  tests: [],
+};
+
+/**
+ * Print colored output
+ */
+function print(message, color = "reset") {
+  console.log(`${colors[color]}${message}${colors.reset}`);
+}
+
+/**
+ * Print test header
+ */
+function printHeader(title) {
+  print("\n" + "=".repeat(80), "cyan");
+  print(`  ${title}`, "bright");
+  print("=".repeat(80), "cyan");
+}
+
+/**
+ * Print test result
+ */
+function printResult(testName, passed, message = "", details = null) {
+  const status = passed ? "✓ PASS" : "✗ FAIL";
+  const color = passed ? "green" : "red";
+
+  print(`${status} | ${testName}`, color);
+  if (message) {
+    print(`       ${message}`, "yellow");
+  }
+  if (details) {
+    print(`       Details: ${JSON.stringify(details, null, 2)}`, "blue");
+  }
+
+  testResults.tests.push({ name: testName, passed, message, details });
+  if (passed) {
+    testResults.passed++;
+  } else {
+    testResults.failed++;
+  }
+}
+
+/**
+ * Setup test data - ensure mydegree has required completed courses
+ */
+async function setupTestData() {
+  printHeader("SETUP: Preparing Test Data");
 
   try {
-    // Test with Alice Johnson (student ID 1)
-    const studentId = 1;
-
-    // Test CS1181 prerequisites (should require CS1180)
-    console.log("\n📚 Checking prerequisites for CS1181:");
-    const cs1181Check = await checkPrerequisites(studentId, 3); // CS1181 ID
-
-    console.log(`✅ Eligible: ${cs1181Check.eligible}`);
-    console.log(`📋 ${cs1181Check.message}`);
-
-    if (cs1181Check.hasPrerequisites) {
-      console.log("Prerequisites:");
-      cs1181Check.prerequisites.forEach((prereq) => {
-        const status = prereq.completed ? "✅ Completed" : "❌ Not completed";
-        console.log(
-          `  ${status} ${prereq.code}: ${prereq.name} (min grade: ${prereq.minimumGrade})`
-        );
-      });
+    // Get mydegree user
+    const student = await User.findOne({ where: { username: "mydegree" } });
+    if (!student) {
+      throw new Error("Test user mydegree not found");
     }
+    print(`✓ Found test user: mydegree (ID: ${student.id})`, "green");
 
-    // Test CS1180 prerequisites (should have none)
-    console.log("\n📚 Checking prerequisites for CS1180:");
-    const cs1180Check = await checkPrerequisites(studentId, 1); // CS1180 ID
+    // Get all prerequisites by querying the join table directly
+    const { sequelize } = require("./database");
+    const [prerequisites] = await sequelize.query(`
+      SELECT 
+        p."courseId",
+        p."prerequisiteId",
+        p."minimumGrade",
+        c1.code as course_code,
+        c1.name as course_name,
+        c2.code as prereq_code,
+        c2.name as prereq_name
+      FROM prerequisites p
+      JOIN courses c1 ON p."courseId" = c1.id
+      JOIN courses c2 ON p."prerequisiteId" = c2.id
+      ORDER BY c1.code
+    `);
+    print(
+      `✓ Found ${prerequisites.length} prerequisite relationships`,
+      "green"
+    );
 
-    console.log(`✅ Eligible: ${cs1180Check.eligible}`);
-    console.log(`📋 ${cs1180Check.message}`);
-
-    // Test eligible courses for Alice's programs
-    console.log("\n📚 Checking eligible courses for Alice:");
-    const student = await User.findByPk(studentId, {
-      include: [{ model: UserProgram, attributes: ["programId"] }],
+    // Get mydegree's completed courses
+    const completedSchedules = await Schedule.findAll({
+      where: { studentId: student.id, status: "completed" },
+      include: [{ model: Course, attributes: ["id", "code", "name"] }],
     });
-
-    const programIds = student.UserPrograms.map((up) => up.programId);
-    const eligibleCourses = await getEligibleCourses(studentId, programIds);
-
-    console.log(
-      `📊 Summary: ${eligibleCourses.summary.eligibleCount} eligible, ${eligibleCourses.summary.ineligibleCount} ineligible, ${eligibleCourses.summary.completedCount} completed`
+    print(
+      `✓ mydegree has ${completedSchedules.length} completed courses`,
+      "green"
     );
 
-    if (eligibleCourses.eligible.length > 0) {
-      console.log("\n🟢 Eligible courses (first 5):");
-      eligibleCourses.eligible.slice(0, 5).forEach((course) => {
-        console.log(`  ${course.course.code}: ${course.course.name}`);
-      });
-    }
+    const completedCodes = completedSchedules.map((s) => s.Course.code);
+    print(`  Completed: ${completedCodes.join(", ")}`, "blue");
+
+    return { student, prerequisites, completedSchedules };
   } catch (error) {
-    console.error("❌ Prerequisite test failed:", error);
+    print(`✗ Setup failed: ${error.message}`, "red");
+    throw error;
   }
 }
 
-const axios = require("axios");
+/**
+ * Test Category 1: Simple Prerequisites (No Chains)
+ */
+async function testSimplePrerequisites(studentId) {
+  printHeader("TEST CATEGORY 1: Simple Prerequisites");
 
-const API_BASE = "http://localhost:5000";
+  const tests = [
+    {
+      name: "CEG2410 requires CEG2400 (grade D)",
+      courseCode: "CEG2410",
+      prereqCode: "CEG2400",
+      minGrade: "D",
+      shouldPass: true, // mydegree has CEG2400 completed
+    },
+    {
+      name: "MTH2530 requires MTH2300 (grade D)",
+      courseCode: "MTH2530",
+      prereqCode: "MTH2300",
+      minGrade: "D",
+      shouldPass: false, // mydegree doesn't have MTH2300
+    },
+    {
+      name: "MIS3810 requires MIS3000 (grade C)",
+      courseCode: "MIS3810",
+      prereqCode: "MIS3000",
+      minGrade: "C",
+      shouldPass: false, // mydegree doesn't have MIS3000
+    },
+    {
+      name: "MIS3820 requires MIS3000 (grade D)",
+      courseCode: "MIS3820",
+      prereqCode: "MIS3000",
+      minGrade: "D",
+      shouldPass: false, // mydegree doesn't have MIS3000
+    },
+    {
+      name: "MIS4300 requires MIS3000 (grade D)",
+      courseCode: "MIS4300",
+      prereqCode: "MIS3000",
+      minGrade: "D",
+      shouldPass: false, // mydegree doesn't have MIS3000
+    },
+  ];
 
-async function getStudentToken() {
-  const loginResponse = await axios.post(`${API_BASE}/api/auth/login`, {
-    username: "mydegree",
-    password: "TempPass123!",
-  });
-  return loginResponse.data.token;
-}
-
-async function testEligibilityAPI() {
-  console.log("🧪 Testing course eligibility API endpoints...");
-
-  try {
-    const token = await getStudentToken();
-
-    // Test specific course eligibility - CS1180 (should be eligible)
-    console.log("\n📚 Testing CS1180 eligibility:");
-    const cs1180Response = await axios.get(
-      `${API_BASE}/api/student/eligibility/1`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
+  for (const test of tests) {
+    try {
+      const course = await Course.findOne({ where: { code: test.courseCode } });
+      if (!course) {
+        printResult(test.name, false, `Course ${test.courseCode} not found`);
+        continue;
       }
-    );
 
-    if (cs1180Response.data.success) {
-      const { course, eligibility, details } = cs1180Response.data;
-      console.log(`✅ ${course.code}: ${course.name}`);
-      console.log(
-        `📊 Eligible: ${eligibility.eligible}, Can Enroll: ${eligibility.canEnroll}`
+      const result = await checkPrerequisites(studentId, course.id);
+      const passed = result.eligible === test.shouldPass;
+
+      printResult(
+        test.name,
+        passed,
+        test.shouldPass
+          ? `Expected ELIGIBLE: ${result.message}`
+          : `Expected INELIGIBLE: ${result.message}`,
+        { eligible: result.eligible, prerequisites: result.prerequisites }
       );
-      console.log(
-        `📋 Status: ${eligibility.currentStatus}, Prerequisites Met: ${eligibility.prerequisitesMet}`
-      );
-      console.log(`💡 ${details.message}`);
+    } catch (error) {
+      printResult(test.name, false, `Error: ${error.message}`);
     }
-
-    // Test specific course eligibility - CS1181 (should require CS1180)
-    console.log("\n📚 Testing CS1181 eligibility:");
-    const cs1181Response = await axios.get(
-      `${API_BASE}/api/student/eligibility/3`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
-
-    if (cs1181Response.data.success) {
-      const { course, eligibility, details, prerequisites } =
-        cs1181Response.data;
-      console.log(`✅ ${course.code}: ${course.name}`);
-      console.log(
-        `📊 Eligible: ${eligibility.eligible}, Can Enroll: ${eligibility.canEnroll}`
-      );
-      console.log(`💡 ${details.message}`);
-
-      if (prerequisites.length > 0) {
-        console.log("Prerequisites:");
-        prerequisites.forEach((prereq) => {
-          const status = prereq.completed ? "✅" : "❌";
-          console.log(
-            `  ${status} ${prereq.code}: ${prereq.name} (${prereq.minimumGrade})`
-          );
-        });
-      }
-    }
-
-    // Test all eligible courses
-    console.log("\n📚 Testing all eligible courses:");
-    const allEligibleResponse = await axios.get(
-      `${API_BASE}/api/student/eligible-courses`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
-
-    if (allEligibleResponse.data.success) {
-      const { summary, eligible } = allEligibleResponse.data;
-      console.log(
-        `📊 Summary: ${summary.eligibleCount} eligible, ${summary.ineligibleCount} ineligible`
-      );
-
-      if (eligible.length > 0) {
-        console.log("Top 5 eligible courses:");
-        eligible.slice(0, 5).forEach((course) => {
-          console.log(
-            `  ✅ ${course.course.code}: ${course.course.name} (${course.course.credits} cr)`
-          );
-        });
-      }
-    }
-  } catch (error) {
-    console.error(
-      "❌ Eligibility API test failed:",
-      error.response?.data || error.message
-    );
   }
 }
 
-async function testGraduationTimeline() {
-  console.log("🧪 Testing graduation timeline calculation...");
+/**
+ * Test Category 2: Prerequisite Chains
+ */
+async function testPrerequisiteChains(studentId) {
+  printHeader("TEST CATEGORY 2: Prerequisite Chains");
 
-  try {
-    const { calculateGraduationTimeline } = require("./graduationCalculator");
-
-    // Test with Alice Johnson (student ID 1)
-    const timeline = await calculateGraduationTimeline(1);
-
-    if (timeline.canGraduate) {
-      console.log("🎓 Can graduate now!");
-    } else {
-      console.log("📚 Still working toward graduation");
-    }
-
-    console.log(
-      `📊 Overall Progress: ${timeline.overallProgress.totalCreditsCompleted}/${timeline.overallProgress.totalCreditsRequired} credits`
-    );
-    console.log(`🎯 Estimated Graduation: ${timeline.estimatedGraduation}`);
-    console.log(
-      `📋 Programs: ${timeline.overallProgress.programsCompleted}/${timeline.overallProgress.totalPrograms} completed`
-    );
-
-    if (timeline.programs.length > 0) {
-      console.log("\n📖 Program Details:");
-      timeline.programs.forEach((program) => {
-        console.log(
-          `  ${program.program.code}: ${program.progress.progressPercentage}% complete`
-        );
-        console.log(
-          `    ${program.progress.coursesCompleted}/${program.progress.totalCoursesRequired} courses done`
-        );
-        console.log(
-          `    ${program.timeline.semestersRemaining} semesters remaining`
-        );
-        console.log(
-          `    ${program.timeline.coursesAvailableNow} courses available now`
-        );
-      });
-    }
-
-    if (timeline.recommendations.length > 0) {
-      console.log("\n💡 Recommendations:");
-      timeline.recommendations.forEach((rec) => {
-        console.log(
-          `  ${rec.priority === "high" ? "🔴" : "🟡"} ${rec.message}`
-        );
-      });
-    }
-  } catch (error) {
-    console.error("❌ Graduation timeline test failed:", error);
-  }
-}
-
-async function testConflictDetection() {
-  console.log("🧪 Testing schedule conflict detection...");
-
-  try {
-    const {
-      detectScheduleConflicts,
-      analyzeScheduleHealth,
-    } = require("./conflictDetector");
-
-    // Test adding CS1180 to Fall 2024 (should be fine)
-    console.log("\n📚 Testing CS1180 for Fall 2024:");
-    const conflict1 = await detectScheduleConflicts(1, 1, "fall", 2024);
-
-    console.log(`✅ Has conflicts: ${conflict1.hasConflicts}`);
-    if (conflict1.creditAnalysis) {
-      console.log(
-        `📊 Credits: ${conflict1.creditAnalysis.currentCredits} + ${conflict1.creditAnalysis.newCourseCredits} = ${conflict1.creditAnalysis.totalCredits}`
-      );
-    }
-
-    if (conflict1.conflicts && conflict1.conflicts.length > 0) {
-      console.log("Conflicts found:");
-      conflict1.conflicts.forEach((conflict) => {
-        console.log(`  ⚠️ ${conflict.type}: ${conflict.message}`);
-      });
-    }
-
-    // Test adding a course that would create credit overload
-    console.log("\n📚 Testing potential credit overload:");
-    // Let's try adding multiple courses to test overload
-    const conflict2 = await detectScheduleConflicts(1, 3, "spring", 2025); // CS1181 to spring 2025 where CS1181 is already scheduled
-
-    console.log(`✅ Has conflicts: ${conflict2.hasConflicts}`);
-    if (conflict2.conflicts && conflict2.conflicts.length > 0) {
-      console.log("Conflicts found:");
-      conflict2.conflicts.forEach((conflict) => {
-        console.log(`  ⚠️ ${conflict.type}: ${conflict.message}`);
-      });
-    }
-
-    // Analyze overall schedule health
-    console.log("\n📊 Analyzing overall schedule health:");
-    const health = await analyzeScheduleHealth(1);
-
-    console.log(`✅ Overall health: ${health.overallHealth}`);
-    console.log(`📋 Total issues: ${health.totalIssues}`);
-
-    if (health.semesters.length > 0) {
-      console.log("Semester analysis:");
-      health.semesters.forEach((sem) => {
-        const healthIcon = sem.isHealthy ? "✅" : "⚠️";
-        console.log(
-          `  ${healthIcon} ${sem.semester} ${sem.year}: ${sem.courseCount} courses, ${sem.totalCredits} credits`
-        );
-        if (sem.issues.length > 0) {
-          sem.issues.forEach((issue) => {
-            console.log(`    🔸 ${issue.message}`);
-          });
-        }
-      });
-    }
-  } catch (error) {
-    console.error("❌ Conflict detection test failed:", error);
-  }
-}
-
-async function runThursdayTests() {
-  console.log(
-    "🚀 Running comprehensive Thursday prerequisite validation tests...\n"
+  print(
+    "\n--- Chain 1: Computer Science (CS1180 → CS1181 → CS3100 → CS3180) ---",
+    "cyan"
   );
 
-  console.log("=== PREREQUISITE CHECKER UTILITIES ===");
-  await testPrerequisiteChecker();
+  // Test CS chain
+  const csChain = [
+    { code: "CS1180", name: "Computer Science I" },
+    {
+      code: "CS1181",
+      name: "Computer Science II",
+      prereq: "CS1180",
+      minGrade: "C",
+    },
+    {
+      code: "CS3100",
+      name: "Data Structures",
+      prereq: "CS1181",
+      minGrade: "C",
+    },
+    {
+      code: "CS3180",
+      name: "Comparative Languages",
+      prereq: "CS3100",
+      minGrade: "C",
+    },
+  ];
 
-  console.log("\n=== COURSE ELIGIBILITY API ===");
-  await testEligibilityAPI();
+  for (let i = 1; i < csChain.length; i++) {
+    const test = csChain[i];
+    const course = await Course.findOne({ where: { code: test.code } });
 
-  console.log("\n=== GRADUATION TIMELINE CALCULATION ===");
-  await testGraduationTimeline();
+    if (course) {
+      const result = await checkPrerequisites(studentId, course.id);
+      const hasPrereq = result.prerequisites.some(
+        (p) => p.code === test.prereq
+      );
 
-  console.log("\n=== SCHEDULE CONFLICT DETECTION ===");
-  await testConflictDetection();
+      printResult(
+        `${test.code} requires ${test.prereq} (grade ${test.minGrade})`,
+        hasPrereq,
+        result.message,
+        {
+          eligible: result.eligible,
+          unmetCount: result.unmetPrerequisites?.length || 0,
+        }
+      );
+    }
+  }
 
-  console.log("\n🎉 Thursday prerequisite validation testing complete!");
-  console.log("✅ Prerequisite checking utilities implemented");
-  console.log("✅ Course eligibility validation working");
-  console.log("✅ Basic graduation timeline calculation functional");
-  console.log("✅ Schedule conflict detection operational");
-  console.log("✅ Credit load validation (overload/underload detection)");
-  console.log("✅ Duplicate course prevention");
-  console.log("✅ Prerequisite order validation");
-  console.log("✅ Overall schedule health analysis");
+  print(
+    "\n--- Chain 2: Cyber Security (CEG2350 → CEG3400 → CEG4424) ---",
+    "cyan"
+  );
+
+  const cegChain = [
+    { code: "CEG2350", name: "OS Concepts" },
+    {
+      code: "CEG3400",
+      name: "Intro Cyber Security",
+      prereq: "CEG2350",
+      minGrade: "C",
+    },
+    {
+      code: "CEG4424",
+      name: "Security Attacks",
+      prereq: "CEG3400",
+      minGrade: "D",
+    },
+  ];
+
+  for (let i = 1; i < cegChain.length; i++) {
+    const test = cegChain[i];
+    const course = await Course.findOne({ where: { code: test.code } });
+
+    if (course) {
+      const result = await checkPrerequisites(studentId, course.id);
+      const hasPrereq = result.prerequisites.some(
+        (p) => p.code === test.prereq
+      );
+
+      printResult(
+        `${test.code} requires ${test.prereq} (grade ${test.minGrade})`,
+        hasPrereq,
+        result.message,
+        {
+          eligible: result.eligible,
+          unmetCount: result.unmetPrerequisites?.length || 0,
+        }
+      );
+    }
+  }
+
+  print(
+    "\n--- Chain 3: Mathematics (MTH2300 → MTH2310 → MTH2320/MTH2330) ---",
+    "cyan"
+  );
+
+  const mthChain = [
+    { code: "MTH2310", name: "Calculus II", prereq: "MTH2300", minGrade: "D" },
+    { code: "MTH2320", name: "Calculus III", prereq: "MTH2310", minGrade: "D" },
+    {
+      code: "MTH2330",
+      name: "Diff Equations",
+      prereq: "MTH2310",
+      minGrade: "D",
+    },
+  ];
+
+  for (const test of mthChain) {
+    const course = await Course.findOne({ where: { code: test.code } });
+
+    if (course) {
+      const result = await checkPrerequisites(studentId, course.id);
+      const hasPrereq = result.prerequisites.some(
+        (p) => p.code === test.prereq
+      );
+
+      printResult(
+        `${test.code} requires ${test.prereq} (grade ${test.minGrade})`,
+        hasPrereq,
+        result.message,
+        {
+          eligible: result.eligible,
+          unmetCount: result.unmetPrerequisites?.length || 0,
+        }
+      );
+    }
+  }
 }
 
-module.exports = {
-  testPrerequisiteChecker,
-  testEligibilityAPI,
-  testGraduationTimeline,
-  testConflictDetection,
-  runThursdayTests,
-};
+/**
+ * Test Category 3: Minimum Grade Requirements
+ */
+async function testGradeRequirements() {
+  printHeader("TEST CATEGORY 3: Minimum Grade Requirements");
+
+  const gradeTests = [
+    {
+      actual: "A",
+      required: "C",
+      shouldPass: true,
+      desc: "A meets C requirement",
+    },
+    {
+      actual: "B",
+      required: "C",
+      shouldPass: true,
+      desc: "B meets C requirement",
+    },
+    {
+      actual: "C",
+      required: "C",
+      shouldPass: true,
+      desc: "C meets C requirement",
+    },
+    {
+      actual: "D",
+      required: "C",
+      shouldPass: false,
+      desc: "D does NOT meet C requirement",
+    },
+    {
+      actual: "F",
+      required: "C",
+      shouldPass: false,
+      desc: "F does NOT meet C requirement",
+    },
+    {
+      actual: "D",
+      required: "D",
+      shouldPass: true,
+      desc: "D meets D requirement",
+    },
+    {
+      actual: "C",
+      required: "D",
+      shouldPass: true,
+      desc: "C meets D requirement",
+    },
+    {
+      actual: "F",
+      required: "D",
+      shouldPass: false,
+      desc: "F does NOT meet D requirement",
+    },
+  ];
+
+  for (const test of gradeTests) {
+    const result = checkGradeRequirement(test.actual, test.required);
+    const passed = result === test.shouldPass;
+
+    printResult(
+      test.desc,
+      passed,
+      passed
+        ? "Grade check correct"
+        : `Expected ${test.shouldPass}, got ${result}`,
+      { actual: test.actual, required: test.required, result }
+    );
+  }
+}
+
+/**
+ * Test Category 4: Edge Cases & Validation
+ */
+async function testEdgeCases(studentId) {
+  printHeader("TEST CATEGORY 4: Edge Cases & Validation");
+
+  // Test 1: Course with no prerequisites
+  try {
+    const courseWithNoPrereqs = await Course.findOne({
+      where: { code: "CS1180" },
+    });
+    if (courseWithNoPrereqs) {
+      const result = await checkPrerequisites(
+        studentId,
+        courseWithNoPrereqs.id
+      );
+      printResult(
+        "Course with no prerequisites (CS1180)",
+        result.eligible && !result.hasPrerequisites,
+        result.message,
+        { hasPrerequisites: result.hasPrerequisites }
+      );
+    }
+  } catch (error) {
+    printResult("Course with no prerequisites", false, error.message);
+  }
+
+  // Test 2: Non-existent course
+  try {
+    const result = await checkPrerequisites(studentId, 99999);
+    printResult(
+      "Non-existent course ID",
+      result.prerequisites.length === 0,
+      "Should handle gracefully",
+      result
+    );
+  } catch (error) {
+    printResult("Non-existent course ID", true, "Error handled gracefully");
+  }
+
+  // Test 3: Check actual bug - CEG4424 without CEG3400
+  try {
+    const ceg4424 = await Course.findOne({ where: { code: "CEG4424" } });
+    const ceg3400 = await Course.findOne({ where: { code: "CEG3400" } });
+
+    if (ceg4424 && ceg3400) {
+      const result = await checkPrerequisites(studentId, ceg4424.id);
+
+      // Check if mydegree has CEG3400 completed
+      const hasPrereq = await Schedule.findOne({
+        where: { studentId, courseId: ceg3400.id, status: "completed" },
+      });
+
+      // But mydegree has CEG4424 completed in their schedule!
+      const hasCourse = await Schedule.findOne({
+        where: { studentId, courseId: ceg4424.id, status: "completed" },
+      });
+
+      if (hasCourse && !hasPrereq) {
+        printResult(
+          "🔴 BUG DETECTED: CEG4424 added without prerequisite CEG3400",
+          false,
+          "Student has CEG4424 completed but never took CEG3400!",
+          {
+            eligible: result.eligible,
+            hasCourse: !!hasCourse,
+            hasPrereq: !!hasPrereq,
+          }
+        );
+      } else {
+        printResult(
+          "CEG4424 prerequisite validation",
+          true,
+          "Prerequisites correctly enforced"
+        );
+      }
+    }
+  } catch (error) {
+    printResult("Bug detection test", false, error.message);
+  }
+}
+
+/**
+ * Test Category 5: System Behavior Tests
+ */
+async function testSystemBehavior(studentId) {
+  printHeader("TEST CATEGORY 5: System Behavior Validation");
+
+  // Test if system correctly identifies all 14 prerequisites
+  try {
+    const { sequelize } = require("./database");
+    const [allPrereqs] = await sequelize.query(`
+      SELECT 
+        c1.code as course_code,
+        c1.name as course_name,
+        c2.code as prereq_code,
+        c2.name as prereq_name,
+        p."minimumGrade"
+      FROM prerequisites p
+      JOIN courses c1 ON p."courseId" = c1.id
+      JOIN courses c2 ON p."prerequisiteId" = c2.id
+      ORDER BY c1.code
+    `);
+
+    printResult(
+      "All prerequisite relationships loaded",
+      allPrereqs.length === 14,
+      `Found ${allPrereqs.length} of expected 14 relationships`,
+      { count: allPrereqs.length, expected: 14 }
+    );
+
+    // List all prerequisites
+    print("\n  All Prerequisite Relationships:", "blue");
+    allPrereqs.forEach((prereq, index) => {
+      print(
+        `    ${index + 1}. ${prereq.course_code} requires ${
+          prereq.prereq_code
+        } (min grade: ${prereq.minimumGrade})`,
+        "blue"
+      );
+    });
+  } catch (error) {
+    printResult("Prerequisite relationship count", false, error.message);
+  }
+
+  // Test completed courses vs prerequisites
+  try {
+    const completed = await Schedule.findAll({
+      where: { studentId, status: "completed" },
+      include: [{ model: Course, attributes: ["code"] }],
+    });
+
+    const completedCodes = completed.map((s) => s.Course.code);
+
+    print(`\n  mydegree's completed courses (${completed.length}):`, "blue");
+    completedCodes.forEach((code) => print(`    - ${code}`, "blue"));
+
+    printResult(
+      "Completed courses tracked correctly",
+      completed.length > 0,
+      `Found ${completed.length} completed courses`
+    );
+  } catch (error) {
+    printResult("Completed courses tracking", false, error.message);
+  }
+}
+
+/**
+ * Print final summary
+ */
+function printSummary() {
+  printHeader("FINAL TEST SUMMARY");
+
+  const total = testResults.passed + testResults.failed;
+  const passRate =
+    total > 0 ? ((testResults.passed / total) * 100).toFixed(1) : 0;
+
+  print(`\nTotal Tests Run: ${total}`, "bright");
+  print(`Passed: ${testResults.passed}`, "green");
+  print(
+    `Failed: ${testResults.failed}`,
+    testResults.failed > 0 ? "red" : "green"
+  );
+  print(`Pass Rate: ${passRate}%`, passRate >= 80 ? "green" : "red");
+
+  if (testResults.failed > 0) {
+    print("\n❌ FAILED TESTS:", "red");
+    testResults.tests
+      .filter((t) => !t.passed)
+      .forEach((t, i) => {
+        print(`  ${i + 1}. ${t.name}`, "red");
+        if (t.message) print(`     ${t.message}`, "yellow");
+      });
+  }
+
+  print("\n" + "=".repeat(80), "cyan");
+
+  if (passRate >= 80) {
+    print("✓ PREREQUISITE SYSTEM: OPERATIONAL", "green");
+  } else {
+    print("✗ PREREQUISITE SYSTEM: NEEDS ATTENTION", "red");
+  }
+
+  print("=".repeat(80) + "\n", "cyan");
+}
+
+/**
+ * Main test runner
+ */
+async function runAllTests() {
+  try {
+    print("\n" + "█".repeat(80), "bright");
+    print(
+      "       PREREQUISITE VALIDATION TEST SUITE - Week 11 Wednesday",
+      "bright"
+    );
+    print("█".repeat(80) + "\n", "bright");
+
+    // Setup
+    const { student, prerequisites, completedSchedules } =
+      await setupTestData();
+
+    // Run all test categories
+    await testSimplePrerequisites(student.id);
+    await testPrerequisiteChains(student.id);
+    await testGradeRequirements();
+    await testEdgeCases(student.id);
+    await testSystemBehavior(student.id);
+
+    // Print summary
+    printSummary();
+
+    process.exit(testResults.failed > 0 ? 1 : 0);
+  } catch (error) {
+    print(`\n❌ FATAL ERROR: ${error.message}`, "red");
+    console.error(error);
+    process.exit(1);
+  }
+}
+
+// Run tests if executed directly
+if (require.main === module) {
+  runAllTests();
+}
+
+module.exports = { runAllTests, testResults };

@@ -41,8 +41,11 @@ const generateMockActivities = (users: SystemUser[]): UserActivity[] => {
   ];
   const mockActivities: UserActivity[] = [];
   const now = new Date();
-  users.slice(0, 8).forEach((user, userIndex) => {
-    for (let i = 0; i < 3 + Math.floor(Math.random() * 5); i++) {
+
+  //  Generate activities for ALL users, not just first 8
+  users.forEach((user, userIndex) => {
+    // Generate 2-6 activities per user (slightly fewer to keep list manageable)
+    for (let i = 0; i < 2 + Math.floor(Math.random() * 4); i++) {
       const activityTime = new Date(
         now.getTime() - Math.random() * 24 * 60 * 60 * 1000
       );
@@ -117,7 +120,7 @@ const UserActivityMonitor: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, []); // Now the dependency array is correct
+  }, []);
 
   useEffect(() => {
     loadActivities();

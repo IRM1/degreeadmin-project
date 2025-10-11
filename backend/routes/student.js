@@ -541,7 +541,7 @@ router.post("/schedule", async (req, res) => {
 router.put("/schedule/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    const { semester, year, status } = req.body;
+    const { semester, year, status, grade } = req.body;
 
     // Find the schedule entry
     const schedule = await Schedule.findOne({
@@ -601,6 +601,42 @@ router.put("/schedule/:id", async (req, res) => {
         });
       }
       updates.status = status;
+
+      // Auto-assign default grade based on status if no grade provided
+      if (status === "completed" && grade === undefined && !schedule.grade) {
+        updates.grade = "B"; // Default passing grade
+      } else if (
+        status === "failed" &&
+        grade === undefined &&
+        !schedule.grade
+      ) {
+        updates.grade = "F"; // Default failing grade
+      }
+    }
+
+    // Handle explicit grade updates
+    if (grade !== undefined) {
+      const validGrades = ["A", "B", "C", "D", "F"];
+      const gradeUpper = grade.toString().toUpperCase();
+
+      if (!validGrades.includes(gradeUpper)) {
+        return res.status(400).json({
+          error: true,
+          message: "grade must be A, B, C, D, or F",
+        });
+      }
+
+      updates.grade = gradeUpper;
+
+      // Sync status with grade if needed
+      if (gradeUpper === "F" && (!status || status !== "failed")) {
+        updates.status = "failed";
+      } else if (
+        ["A", "B", "C", "D"].includes(gradeUpper) &&
+        (!status || status !== "completed")
+      ) {
+        updates.status = "completed";
+      }
     }
 
     // Check for conflicts if semester/year is being changed
