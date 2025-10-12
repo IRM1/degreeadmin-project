@@ -453,7 +453,7 @@ router.post("/schedule", async (req, res) => {
       });
     }
 
-    // Basic prerequisite checking (simplified)
+    // BLOCKING prerequisite checking - students cannot add courses with unmet prerequisites
     const prerequisites = await Course.findAll({
       include: [
         {
@@ -465,7 +465,8 @@ router.post("/schedule", async (req, res) => {
       ],
     });
 
-    let prerequisiteWarnings = [];
+    // Check if there are unmet prerequisites
+    let unmetPrerequisites = [];
     if (prerequisites.length > 0) {
       for (const prereq of prerequisites) {
         const completed = await Schedule.findOne({
@@ -477,13 +478,39 @@ router.post("/schedule", async (req, res) => {
         });
 
         if (!completed) {
-          prerequisiteWarnings.push({
+          // Get the minimum grade requirement
+          const minimumGrade =
+            prereq.dependentCourses[0]?.Prerequisite?.minimumGrade || "D";
+
+          unmetPrerequisites.push({
             code: prereq.code,
             name: prereq.name,
-            required: true,
+            minimumGrade: minimumGrade,
           });
         }
       }
+    }
+
+    // BLOCK if prerequisites are not met
+    if (unmetPrerequisites.length > 0) {
+      return res.status(403).json({
+        success: false,
+        error: true,
+        message: "Cannot add course: prerequisite requirements not met",
+        course: {
+          code: course.code,
+          name: course.name,
+        },
+        missingPrerequisites: unmetPrerequisites.map(
+          (p) =>
+            `${p.code} - ${p.name} (minimum grade ${p.minimumGrade} required)`
+        ),
+        reason: "prerequisite_violation",
+        suggestion:
+          "Complete required prerequisites first, or contact your advisor for an override.",
+        advisorOverride:
+          "Your advisor can add this course via Schedule Amendments if there are special circumstances.",
+      });
     }
 
     // Create schedule entry
@@ -520,13 +547,7 @@ router.post("/schedule", async (req, res) => {
         year: scheduleWithCourse.year,
         status: scheduleWithCourse.status,
       },
-      warnings:
-        prerequisiteWarnings.length > 0
-          ? {
-              prerequisites: prerequisiteWarnings,
-              message: "Course added but prerequisite requirements not met",
-            }
-          : null,
+      // No warnings needed - prerequisites are now strictly enforced
     });
   } catch (error) {
     console.error("Add schedule error:", error);

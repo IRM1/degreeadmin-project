@@ -1,0 +1,19 @@
+### Student Accounts and Passwords
+* `mydegree` / 'TempPass123!'
+* `planacad` / 'TempPass124!'
+* `schdlman` / 'TempPass125!'
+* `coursest` / 'TempPass126!'
+* `futurgrd` / 'TempPass127!'
+
+---
+
+### Faculty Accounts and Passwords
+* `facultad` / 'FacPass123!@'
+* `advising` / 'FacPass124!@'
+* `instruct` / 'FacPass125!@'
+
+---
+
+### System Administrator Accounts and Passwords
+* `mainsyst` / 'AdminPass1!@'
+* `sysmaint` / 'AdminPass2!@'
