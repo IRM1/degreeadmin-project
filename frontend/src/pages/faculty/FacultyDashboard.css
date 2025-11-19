@@ -56,8 +56,12 @@
 }
 
 .tab-button.active {
-  color: #2c3e50;
+    color: #ffffff;
   border-bottom-color: #2c3e50;
+}
+
+.tab-button.active:hover {
+    color: black;
 }
 
 .tab-content h3 {
