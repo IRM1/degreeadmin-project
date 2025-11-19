@@ -16,6 +16,19 @@ interface BackendProgram {
   canEnroll?: boolean;
 }
 
+interface ScheduleItem {
+    id: number;
+    semester: string;
+    year: number;
+    status: string;
+    course: {
+        id: number;
+        code: string;
+        name: string;
+        credits: number;
+    };
+}
+
 interface ProgramsResponse {
   success: boolean;
   programs: BackendProgram[];
@@ -52,6 +65,7 @@ const ProgramManagement: React.FC = () => {
 
   useEffect(() => {
     loadCurrentPrograms();
+    loadScheduleData();
   }, []);
 
   const loadCurrentPrograms = async () => {
@@ -160,6 +174,79 @@ const ProgramManagement: React.FC = () => {
     }
   };
 
+    const [scheduleData, setScheduleData] = useState<ScheduleItem[]>([]);
+
+    const loadScheduleData = async () => {
+        try {
+            const response = await studentService.getSchedule() as any;
+
+            if (response.success && response.schedule) {
+                const semesters = response.schedule.semesters || [];
+                const flatSchedule: ScheduleItem[] = [];
+
+                semesters.forEach((sem: any) => {
+                    if (Array.isArray(sem.courses)) {
+                        sem.courses.forEach((course: any) => {
+                            flatSchedule.push({
+                                id: course.scheduleId,
+                                semester: sem.semester,
+                                year: sem.year,
+                                status: course.status,
+                                course: {
+                                    id: course.courseId,
+                                    code: course.code,
+                                    name: course.name,
+                                    credits: course.credits,
+                                },
+                            });
+                        });
+                    }
+                });
+                setScheduleData(flatSchedule);
+            }
+        } catch (error) {
+            console.error("Failed to load schedule:", error);
+            setError("Failed to load schedule data.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const calculateStats = () => {
+        const completedCredits = scheduleData
+            .filter((item) => item.status === "completed")
+            .reduce((sum, item) => sum + (item.course?.credits || 0), 0);
+
+        const totalRequiredCredits = currentPrograms.reduce(
+            (sum, program) => sum + program.totalCredits,
+            0
+        );
+
+        const progressPercentage =
+            totalRequiredCredits > 0
+                ? Math.round((completedCredits / totalRequiredCredits) * 100)
+                : 0;
+
+        return {
+            completedCredits,
+            totalRequiredCredits,
+            progressPercentage,
+            completedCourses: scheduleData.filter(
+                (item) => item.status === "completed"
+            ).length,
+            totalCourses: scheduleData.length,
+        };
+    };
+
+    const stats = calculateStats();
+
+    const progressBarColors = (percentage: number) => {
+        if (percentage >= 75) return "#28a745";
+        if (percentage >= 50) return "#ffc107";
+        if (percentage >= 25) return "#fd7e14";
+        return "#dc3545";
+    };
+
   const renderCurrentPrograms = () => (
     <div className="programs-section">
       {currentPrograms.length === 0 ? (
@@ -173,13 +260,22 @@ const ProgramManagement: React.FC = () => {
               </h4>
               <span className="program-type">{program.type.toUpperCase()}</span>
             </div>
-            <p>Credits: 0 / {program.totalCredits} completed</p>
+            <p>Credits: {stats.completedCredits} / {program.totalCredits} completed</p>
             <p>
               <strong>Enrolled:</strong>{" "}
               {new Date(program.enrollmentDate || "").toLocaleDateString()}
             </p>
             <div className="progress-bar">
-              <div className="progress-fill" style={{ width: "0%" }}></div>
+                <div
+                    className="progress-fill"
+                    style={{
+                        background: progressBarColors(stats.progressPercentage),
+                        width: `${Math.min(
+                            stats.progressPercentage,
+                            100,
+                        )}%`,
+                    }}
+                ></div>
             </div>
             <div className="program-actions">
               <button className="btn btn-sm">View Requirements</button>
