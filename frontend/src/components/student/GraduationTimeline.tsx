@@ -103,9 +103,9 @@ const GraduationTimeline: React.FC = () => {
           <div className="progress-overview">
             <div className="overview-card">
               <h4>Overall Progress</h4>
-              <div className="progress-circle">
+              <div className="progress-circle-grad">
                 <div
-                  className="circle-progress"
+                  className="circle-progress-grad"
                   style={{
                     background: `conic-gradient(${getProgressColor(
                       timeline.overallProgress.overallProgress
@@ -167,10 +167,10 @@ const GraduationTimeline: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="progress-bar-container">
-                    <div className="progress-bar">
+                  <div className="progress-bar-container-grad">
+                    <div className="progress-bar-grad">
                       <div
-                        className="progress-fill"
+                        className="progress-fill-grad"
                         style={{
                           width: `${program.progress}%`,
                           backgroundColor: getProgressColor(program.progress),

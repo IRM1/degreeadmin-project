@@ -40,12 +40,12 @@
   font-size: 20px;
 }
 
-.progress-circle {
+.progress-circle-grad {
   display: inline-block;
   margin-bottom: 20px;
 }
 
-.circle-progress {
+.circle-progress-grad {
   width: 120px;
   height: 120px;
   border-radius: 50%;
@@ -162,14 +162,14 @@
   background-color: #17a2b8;
 }
 
-.progress-bar-container {
+.progress-bar-container-grad {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 16px;
 }
 
-.progress-bar {
+.progress-bar-grad {
   flex: 1;
   height: 8px;
   background-color: #e9ecef;
@@ -177,7 +177,7 @@
   overflow: hidden;
 }
 
-.progress-fill {
+.progress-fill-grad {
   height: 100%;
   transition: width 0.3s ease;
 }
