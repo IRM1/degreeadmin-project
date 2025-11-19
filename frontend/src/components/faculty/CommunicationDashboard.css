@@ -42,7 +42,7 @@
 
 .tab-button:hover {
   border-color: #007bff;
-  color: #007bff;
+    color: #ffffff;
 }
 
 .tab-button.active {
@@ -50,6 +50,10 @@
   color: white;
   border-color: #007bff;
   border-bottom-color: #007bff;
+}
+
+.tab-button.active:hover {
+    color: black;
 }
 
 .communication-loading {
