@@ -166,6 +166,77 @@ const StudentDashboard: React.FC = () => {
     };
   };
 
+    const progressCircleColors = () => {
+        if (stats.progressPercentage < 25){
+            return(
+                <div
+                    className="circle-progress-student"
+                    style={{
+                        background: `conic-gradient(#dc3545 ${
+                            stats.progressPercentage * 3.6
+                        }deg, #e0e0e0 0deg)`,
+                    }}
+                >
+                    <span className="progress-text-student">
+                        {stats.progressPercentage}%
+                    </span>
+                </div>
+            );
+        } else if(stats.progressPercentage < 50){
+            return(
+                <div
+                    className="circle-progress-student"
+                    style={{
+                        background: `conic-gradient(#fd7e14 ${
+                            stats.progressPercentage * 3.6
+                        }deg, #e0e0e0 0deg)`,
+                    }}
+                >
+                    <span className="progress-text-student">
+                        {stats.progressPercentage}%
+                    </span>
+                </div>
+            );
+        } else if(stats.progressPercentage < 75){
+            return (
+                <div
+                    className="circle-progress-student"
+                    style={{
+                        background: `conic-gradient(#ffc107 ${
+                            stats.progressPercentage * 3.6
+                        }deg, #e0e0e0 0deg)`,
+                    }}
+                >
+                    <span className="progress-text-student">
+                        {stats.progressPercentage}%
+                    </span>
+                </div>
+            );
+        }
+        else {
+            return (
+                <div
+                    className="circle-progress-student"
+                    style={{
+                        background: `conic-gradient(#4CAF50 ${
+                            stats.progressPercentage * 3.6
+                        }deg, #e0e0e0 0deg)`,
+                    }}
+                >
+                    <span className="progress-text-student">
+                        {stats.progressPercentage}%
+                    </span>
+                </div>
+            );
+        }
+    };
+    const progressBarColors = (percentage: number) => {
+        if (percentage >= 75) return "#28a745";
+        if (percentage >= 50) return "#ffc107";
+        if (percentage >= 25) return "#fd7e14";
+        return "#dc3545";
+    };
+
   const stats = calculateStats();
 
   const renderTabContent = () => {
@@ -212,17 +283,18 @@ const StudentDashboard: React.FC = () => {
                               credits
                             </span>
                           </div>
-                          <div className="progress-bar">
-                            <div
-                              className="progress-fill"
-                              style={{
-                                width: `${Math.min(
-                                  stats.progressPercentage,
-                                  100
-                                )}%`,
-                              }}
-                            ></div>
-                          </div>
+                            <div className="progress-bar-student">
+                                <div
+                                    className="progress-fill-student"
+                                    style={{
+                                        background: progressBarColors(stats.progressPercentage),
+                                        width: `${Math.min(
+                                            stats.progressPercentage,
+                                            100,
+                                        )}%`,
+                                    }}
+                                ></div>
+                            </div>
                         </div>
                       </div>
                     ))}
@@ -266,18 +338,7 @@ const StudentDashboard: React.FC = () => {
                   <div className="progress-overview">
                     <div className="overall-progress">
                       <div className="progress-circle">
-                        <div
-                          className="circle-progress"
-                          style={{
-                            background: `conic-gradient(#4CAF50 ${
-                              stats.progressPercentage * 3.6
-                            }deg, #e0e0e0 0deg)`,
-                          }}
-                        >
-                          <span className="progress-text">
-                            {stats.progressPercentage}%
-                          </span>
-                        </div>
+                          {progressCircleColors()}
                       </div>
                       <p>Overall Degree Progress</p>
                     </div>
