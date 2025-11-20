@@ -47,7 +47,7 @@ module.exports = {
           }, // CS3170 requires CEG2350
           {
               courseId: 30,
-              prerequisiteId: 10,
+              prerequisiteId: 3,
               minimumGrade: "C",
               createdAt: now,
               updatedAt: now,
@@ -159,10 +159,17 @@ module.exports = {
           {
               courseId: 20,
               prerequisiteId: 17,
-              minimumGrade: "D",
+              minimumGrade: "C",
               createdAt: now,
               updatedAt: now,
           }, // CEG3410 requires CS1181
+          {
+              courseId: 20,
+              prerequisiteId: 1,
+              minimumGrade: "D",
+              createdAt: now,
+              updatedAt: now,
+          }, // CEG3410 requires CS1180
         {
           courseId: 21,
           prerequisiteId: 19,
