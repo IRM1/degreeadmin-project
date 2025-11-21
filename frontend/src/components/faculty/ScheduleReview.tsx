@@ -354,6 +354,13 @@ export const ScheduleReview: React.FC = () => {
     );
   }
 
+    const progressBarColors = (percentage: number) => {
+        if (percentage >= 75) return "#28a745";
+        if (percentage >= 50) return "#ffc107";
+        if (percentage >= 25) return "#fd7e14";
+        return "#dc3545";
+    };
+
   return (
     <div className="schedule-review">
       <div className="schedule-header">
@@ -587,7 +594,12 @@ export const ScheduleReview: React.FC = () => {
                         <div
                           className="progress-fill"
                           style={{
-                            width: `${studentSchedule.schedule.summary.academicProgress.progressPercentage}%`,
+                              background: progressBarColors(
+                                  studentSchedule.schedule.summary.academicProgress.progressPercentage),
+                              width: `${Math.min(
+                                studentSchedule.schedule.summary.academicProgress.progressPercentage,
+                                100
+                            )}%`,
                           }}
                         ></div>
                       </div>
