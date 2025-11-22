@@ -170,7 +170,7 @@ module.exports = {
           {
               courseId: 56,
               prerequisiteId: 50,
-              minimumGrade: "D",
+              minimumGrade: "C",
               createdAt: now,
               updatedAt: now,
           }, // MTH2800 requires MTH2310
