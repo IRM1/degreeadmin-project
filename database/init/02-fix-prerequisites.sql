@@ -31,7 +31,7 @@ INSERT INTO prerequisites("courseId", "prerequisiteId", "minimumGrade", "created
   (52, 50, 'D', NOW(), NOW()), -- MTH2320 requires MTH2310
   (53, 50, 'D', NOW(), NOW()), -- MTH2330 requires MTH2310
   (51, 49, 'D', NOW(), NOW()), -- MTH2530 requires MTH2300
-  (56, 50, 'D', NOW(), NOW()); -- MTH2800 requires MTH2310
+  (56, 50, 'C', NOW(), NOW()); -- MTH2800 requires MTH2310
 
 
 INSERT INTO prerequisites("courseId", "prerequisiteId", "minimumGrade", "createdAt", "updatedAt") VALUES
