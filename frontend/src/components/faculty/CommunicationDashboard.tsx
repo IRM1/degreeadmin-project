@@ -292,8 +292,8 @@ export const CommunicationDashboard: React.FC = () => {
 
   return (
     <div className="communication-dashboard">
-      <div className="dashboard-header">
-        <div className="header-content">
+      <div className="dashboard-header-comms">
+        <div className="header-content-comms">
           <h3>Communication & Reports</h3>
           <p>Manage student communications and generate academic reports</p>
         </div>
