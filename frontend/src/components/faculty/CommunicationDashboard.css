@@ -5,13 +5,14 @@
   min-height: 600px;
 }
 
-.dashboard-header {
+.dashboard-header-comms {
+    display: flow;
   margin-bottom: 25px;
   padding-bottom: 15px;
-  border-bottom: 2px solid #e9ecef;
+    border-bottom: 2px solid #6e6e6e;
 }
 
-.header-content h3 {
+.header-content-comms h3 {
   margin: 0 0 5px 0;
   color: #2c3e50;
   font-size: 1.4rem;
@@ -19,7 +20,7 @@
 
 .header-content p {
   margin: 0;
-  color: #6c757d;
+  color: #2f2f2f;
   font-size: 0.9rem;
 }
 
