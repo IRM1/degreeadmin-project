@@ -180,25 +180,30 @@ const FacultyDashboard: React.FC = () => {
               style={{
                 marginTop: "20px",
                 padding: "15px",
-                border: "1px dashed #ccc",
+                // border: "1px dashed #ccc",
                 borderRadius: "4px",
+                  background: "#ffffff"
               }}
             >
               <h4>API Testing (Temporary)</h4>
               <button
                 onClick={testFacultyEndpoints}
                 className="btn btn-outline"
-                style={{ marginRight: "10px" }}
+                style={{ marginRight: "10px", backgroundColor: "#007BFF", color: "black" }}
               >
                 Test Faculty API
               </button>
-              <button onClick={loadDashboardData} className="btn btn-outline">
+              <button
+                  onClick={loadDashboardData}
+                  className="btn btn-outline"
+                  style={{ marginRight: "10px", backgroundColor: "#007BFF", color: "black" }}
+              >
                 Reload Data
               </button>
               <button
                 onClick={debugFacultyAPI}
                 className="btn btn-outline"
-                style={{ marginRight: "10px" }}
+                style={{ marginRight: "10px", backgroundColor: "#007BFF", color: "black" }}
               >
                 Debug API Structure
               </button>
