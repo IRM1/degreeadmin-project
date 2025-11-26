@@ -206,7 +206,7 @@ export const ApprovalHistory: React.FC = () => {
   return (
     <div className="approval-history">
       <div className="history-header">
-        <div className="header-content">
+        <div className="header-content-hist">
           <h3>Approval History</h3>
           <p className="header-subtitle">
             Track your approval decisions and outcomes
