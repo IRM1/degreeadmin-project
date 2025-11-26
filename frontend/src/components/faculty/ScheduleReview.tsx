@@ -364,7 +364,7 @@ export const ScheduleReview: React.FC = () => {
   return (
     <div className="schedule-review">
       <div className="schedule-header">
-        <div className="header-content">
+        <div className="header-content-sched">
           <h3>Schedule Review</h3>
           <p>Review and analyze advisee academic schedules</p>
         </div>

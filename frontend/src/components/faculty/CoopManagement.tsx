@@ -245,7 +245,7 @@ export const CoopManagement: React.FC = () => {
   return (
     <div className="coop-management">
       <div className="coop-header">
-        <div className="header-content">
+        <div className="header-content-coop">
           <h3>Co-op Management</h3>
           <p>Review and process cooperative education requests</p>
         </div>
