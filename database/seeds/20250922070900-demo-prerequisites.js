@@ -46,21 +46,21 @@ module.exports = {
           minimumGrade: "C",
           createdAt: now,
           updatedAt: now,
-        }, // CS3200 requires CS3100
-          {
-              courseId: 29,
-              prerequisiteId: 10,
-              minimumGrade: "C",
-              createdAt: now,
-              updatedAt: now,
-          }, // CS3170 requires CEG2350
-          {
-              courseId: 30,
-              prerequisiteId: 3,
-              minimumGrade: "C",
-              createdAt: now,
-              updatedAt: now,
-          }, // CS3700 requires CS1181
+        }, // CS3200 requires CS3100 (Original - Correct)
+        {
+          courseId: 29,
+          prerequisiteId: 10,
+          minimumGrade: "C",
+          createdAt: now,
+          updatedAt: now,
+        }, // CS3170 requires CEG2350 [ADDED Week 11 - Catalog: CEG2350-D]
+        {
+          courseId: 30,
+          prerequisiteId: 3,
+          minimumGrade: "C",
+          createdAt: now,
+          updatedAt: now,
+        }, // CS3700 requires CS1181 [ADDED Week 11 - Catalog: CS1180/1160/CEG2170, simplified to CS1181]
 
         // ========================================
         // CEG SEQUENCE PREREQUISITES
@@ -166,14 +166,14 @@ module.exports = {
           minimumGrade: "D",
           createdAt: now,
           updatedAt: now,
-        }, // MTH2530 requires MTH2300
-          {
-              courseId: 56,
-              prerequisiteId: 50,
-              minimumGrade: "C",
-              createdAt: now,
-              updatedAt: now,
-          }, // MTH2800 requires MTH2310
+        }, // MTH2530 requires MTH2300 (Original - Correct)
+        {
+          courseId: 56,
+          prerequisiteId: 50,
+          minimumGrade: "C",
+          createdAt: now,
+          updatedAt: now,
+        }, // MTH2800 requires MTH2310 [ADDED Week 11 - Catalog: MTH2310 OR (MTH2300+2310 concurrent)]
 
         // ========================================
         // BUSINESS ANALYTICS PREREQUISITES
@@ -200,93 +200,22 @@ module.exports = {
           minimumGrade: "D",
           createdAt: now,
           updatedAt: now,
-        }, // MIS4300 requires MIS3000
-          {
-              courseId: 41,
-              prerequisiteId: 31,
-              minimumGrade: "C",
-              createdAt: now,
-              updatedAt: now,
-          }, // MIS4600 requires MIS3000
-          {
-              courseId: 42,
-              prerequisiteId: 31,
-              minimumGrade: "C",
-              createdAt: now,
-              updatedAt: now,
-          }, // MIS4700 requires MIS3000
-
-        // CEG prerequisites
-          {
-              courseId: 11,
-              prerequisiteId: 3,
-              minimumGrade: "C",
-              createdAt: now,
-              updatedAt: now,
-          }, // CEG3310 requires CS1181
-          {
-              courseId: 10,
-              prerequisiteId: 1,
-              minimumGrade: "C",
-              createdAt: now,
-              updatedAt: now,
-          }, // CEG2350 requires CS1180
-        {
-          courseId: 18,
-          prerequisiteId: 17,
-          minimumGrade: "D",
-          createdAt: now,
-          updatedAt: now,
-        }, // CEG2410 requires CEG2400
+        }, // MIS4300 requires MIS3000 (Original - CORRECT per catalog, QA report was wrong)
+           // Catalog also requires BUS Tier II but simplified system doesn't support that
         {
           courseId: 41,
           prerequisiteId: 31,
           minimumGrade: "C",
           createdAt: now,
           updatedAt: now,
-        }, // CEG3400 requires CEG2350
-          {
-              courseId: 20,
-              prerequisiteId: 17,
-              minimumGrade: "C",
-              createdAt: now,
-              updatedAt: now,
-          }, // CEG3410 requires CS1181
-          {
-              courseId: 20,
-              prerequisiteId: 1,
-              minimumGrade: "D",
-              createdAt: now,
-              updatedAt: now,
-          }, // CEG3410 requires CS1180
+        }, // MIS4600 requires MIS3000 [ADDED Week 11 - Catalog: MIS3000 + BUS Tier II, simplified]
         {
           courseId: 42,
           prerequisiteId: 31,
           minimumGrade: "C",
           createdAt: now,
           updatedAt: now,
-        }, // CEG4424 requires CEG3400
-          {
-              courseId: 22,
-              prerequisiteId: 7,
-              minimumGrade: "C",
-              createdAt: now,
-              updatedAt: now,
-          }, // CEG4430 requires CS3100
-          {
-              courseId: 13,
-              prerequisiteId: 3,
-              minimumGrade: "C",
-              createdAt: now,
-              updatedAt: now,
-          }, // CEG4980 requires CS1181
-          {
-              courseId: 14,
-              prerequisiteId: 13,
-              minimumGrade: "C",
-              createdAt: now,
-              updatedAt: now,
-          }, // CEG4981 requires CEG4980
+        }, // MIS4700 requires MIS3000 [ADDED Week 11 - Catalog: MIS3000 + BUS Tier II, simplified]
       ],
       {}
     );
