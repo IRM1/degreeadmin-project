@@ -197,17 +197,15 @@ const AdminDashboard: React.FC = () => {
 
   return (
     <div className="admin-dashboard">
-      <div className="dashboard-header">
-        <div className="header-content">
-          <div>
+        <div className="dashboard-header">
             <h1>Admin Dashboard</h1>
-            <p>Welcome back, {user?.firstName}!</p>
-          </div>
-          <div className="header-actions">
-            <NotificationBadge />
-          </div>
+            <div className="header-content">
+                <div className="header-actions">
+                    <NotificationBadge />
+                </div>
+            </div>
+            <p>Welcome back, {user?.lastName}!</p>
         </div>
-      </div>
 
       <div className="dashboard-tabs">
         <button
