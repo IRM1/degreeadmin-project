@@ -357,15 +357,13 @@ const FacultyDashboard: React.FC = () => {
   return (
     <div className="faculty-dashboard">
       <div className="dashboard-header">
+          <h1>Faculty Dashboard</h1>
         <div className="header-content">
-          <div>
-            <h1>Faculty Dashboard</h1>
-            <p>Welcome back, Dr. {user?.lastName}!</p>
-          </div>
           <div className="header-actions">
             <NotificationBadge />
           </div>
         </div>
+          <p>Welcome back, Dr. {user?.lastName}!</p>
       </div>
 
       <div className="dashboard-tabs">
